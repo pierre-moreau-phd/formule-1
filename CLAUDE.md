@@ -1,0 +1,32 @@
+# Formule 1 — analyses de données et essais
+
+Contexte pour Claude. Lire `README.md` (sources, utilisation, projets) avant de commencer.
+
+## Environnement
+- Python géré par `uv` : `uv run …`, `uv add <paquet>` ; jamais `pip install`.
+- Toujours `import f1commun as f1` (cache partagé dans `data/cache/`) et passer par ses fonctions plutôt qu'appeler les API directement.
+- Exécuter un notebook avant de le committer : `uv run jupyter nbconvert --to notebook --execute --inplace <notebook>`.
+
+## Données
+- Tours, relais, arrêts, télémétrie (depuis 2023) : `f1.openf1(endpoint, …)`, qui gère le cache et la limite de 3 requêtes/s.
+- Historique (depuis 1950) : `f1.f1db()`. Résultats dans `race_data`, filtrés par `type` (`RACE_RESULT`, `QUALIFYING_RESULT`, `PIT_STOP`…) ; la table `race` contient aussi les courses à venir.
+- FastF1 : calendrier et résultats seulement. Tours et télémétrie exigent un abonnement F1 TV (`F1_USERNAME`, `F1_PASSWORD`) ; sans, le live timing répond 401.
+- Les numéros de pilotes changent d'une saison à l'autre (2026 : NOR n° 1, VER n° 3) : joindre `drivers` et travailler avec `name_acronym`.
+- OpenF1 ne fournit pas la distance : l'obtenir en intégrant la vitesse. En 2026, le canal `drs` est vide (fin du DRS).
+- Ne jamais versionner `data/` (cache, F1DB).
+
+## Organisation
+- `essais/NN-sujet.ipynb` pour les tests ; `analyses/<sujet>/` pour une analyse aboutie, avec ses conclusions.
+- Ajouter chaque nouveau projet au tableau « Projets » du `README.md`.
+
+## Graphiques
+- `f1.style()` en tête ; couleurs de `f1.SERIES` dans l'ordre (jamais en boucle), `f1.PNEUS` pour les gommes.
+- Suivre le skill `dataviz` : toute nouvelle palette passe son validateur, jamais deux axes y, textes en couleurs de texte (pas celles des séries).
+- Titres, axes et légendes en français.
+
+## Méthode
+- Expliciter les filtres (premier tour, tours aux stands, neutralisations) et la taille des échantillons.
+- Modèles prédictifs : découpage temporel (par course ou saison), jamais aléatoire ; donner des intervalles de confiance. Faire relire une analyse aboutie par l'agent `relecteur-methodo`.
+
+## Git
+- Remote en SSH via l'alias `github.com-perso` (compte pierre-moreau-phd). Le compte gh actif est Pierre-mis : pour une commande `gh` sur ce repo, `gh auth switch --user pierre-moreau-phd`, puis revenir.
