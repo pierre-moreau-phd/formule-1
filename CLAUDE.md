@@ -9,6 +9,7 @@ Contexte pour Claude. Lire `README.md` (sources, utilisation, projets) avant de 
 
 ## Données
 - Tours, relais, arrêts, télémétrie (depuis 2023) : `f1.openf1(endpoint, …)`, qui gère le cache et la limite de 3 requêtes/s.
+- Archive brute figée d'OpenF1 : `data/openf1/<année>/<session_key>-<circuit>-<séance>/` (`f1.archiver_openf1()`, à relancer après chaque GP). La lire avec `pd.read_json` pour la télémétrie et les positions en volume, et si l'API ferme.
 - Historique (depuis 1950) : `f1.f1db()`. Résultats dans `race_data`, filtrés par `type` (`RACE_RESULT`, `QUALIFYING_RESULT`, `PIT_STOP`…) ; la table `race` contient aussi les courses à venir.
 - FastF1 : calendrier et résultats seulement. Tours et télémétrie exigent un abonnement F1 TV (`F1_USERNAME`, `F1_PASSWORD`) ; sans, le live timing répond 401.
 - Les numéros de pilotes changent d'une saison à l'autre (2026 : NOR n° 1, VER n° 3) : joindre `drivers` et travailler avec `name_acronym`.
