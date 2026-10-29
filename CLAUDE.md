@@ -1,4 +1,4 @@
-# Formule 1 — analyses de données et essais
+# Formule 1 — statistiques, prédictions et jeu de simulation
 
 Contexte pour Claude. Lire `README.md` (sources, utilisation, projets) avant de commencer.
 
@@ -18,7 +18,8 @@ Contexte pour Claude. Lire `README.md` (sources, utilisation, projets) avant de 
 
 ## Organisation
 - `essais/NN-sujet.ipynb` pour les tests ; `analyses/<sujet>/` pour une analyse aboutie, avec ses conclusions.
-- Ajouter chaque nouveau projet au tableau « Projets » du `README.md`.
+- Ajouter chaque nouveau projet au tableau de son chantier (socle, statistiques, prédictions, jeu), dans « Projets » du `README.md`.
+- Le suivi vit à trois endroits, à tenir ensemble : le README ; la page de suivi https://claude.ai/artifact/PuijZvtwZo7kjZPRcAbrgh, dont les données (collections `taches`, `decisions`, `gp`, `journal`) se modifient avec l'outil ArtifactData, sans republier la page ; la page Notion « Formule 1 » (https://app.notion.com/p/408bd46694ae812c8a0adf21d5e1dcba). Après chaque avancée (analyse finie, étape du jeu, décision, archive relancée), mettre les trois à jour et ajouter une ligne au journal.
 
 ## Graphiques
 - `f1.style()` en tête ; couleurs de `f1.SERIES` dans l'ordre (jamais en boucle), `f1.PNEUS` pour les gommes.

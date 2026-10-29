@@ -1,4 +1,4 @@
-# Formule 1 — analyses de données et essais
+# Formule 1 — statistiques, prédictions et jeu de simulation
 
 ## Arborescence
 - `analyses/` — un sous-dossier par analyse aboutie (notebook ou script + conclusions)
@@ -26,6 +26,46 @@
 À noter : en 2026 (nouvelle réglementation, fin du DRS), le canal `drs` de la télémétrie est vide.
 
 ## Projets
-| Dossier | Sujet | Statut |
+Trois chantiers sur le même socle de données. Le jeu prendra des mois ; les analyses et les pronostics avancent à chaque Grand Prix et le nourrissent (usure des pneus, stratégie, simulation de tour).
+
+Suivi : ces tableaux, la [page de suivi](https://claude.ai/artifact/PuijZvtwZo7kjZPRcAbrgh) (statuts modifiables, décisions, calendrier, journal) et la [page Notion](https://app.notion.com/p/408bd46694ae812c8a0adf21d5e1dcba), à mettre à jour ensemble.
+
+### Socle de données
+| Sujet | Où | Statut |
 |---|---|---|
-| `essais/01-prise-en-main.ipynb` | Prise en main des sources : rythme, pneus, télémétrie, historique | Fait |
+| Accès aux données : OpenF1, F1DB, style graphique | `src/f1commun/` | Fait (26/10/2026) |
+| Prise en main des sources : rythme, pneus, télémétrie, historique (GP de Singapour 2026) | `essais/01-prise-en-main.ipynb` | Fait (26/10/2026) |
+| Archive brute OpenF1 2023–2026 : 455 séances, 3,3 Go | `data/openf1/` | Fait (29/10/2026) ; à relancer après chaque GP |
+
+### Statistiques
+| Sujet | Où | Statut |
+|---|---|---|
+| Dégradation des pneus par gomme et âge | — | **Prochaine étape** |
+| Effet du règlement 2026 : 2025 contre 2026 par circuit | — | À faire |
+| Dépassements : mode Overtake contre DRS | — | Idée |
+| Temps perdu aux stands par circuit | — | Idée |
+
+### Prédictions
+| Sujet | Où | Statut |
+|---|---|---|
+| Résultat de course depuis la grille (F1DB, découpage par saison, intervalles de confiance) | — | **Prochaine étape** |
+| Pronostics en direct sur les GP restants de 2026 | — | Idée |
+| Rythme de course depuis les longs relais des essais libres | — | Idée |
+| Stratégie : nombre d'arrêts et fenêtres | — | Idée |
+| Simulation de course Monte Carlo | — | Idée |
+
+### Jeu de simulation
+Jeu original (pas un clone de F1 25), sur COTA d'abord, dans un dépôt dédié à créer (`~/Projets/simu-f1`). Cadrage : `~/reports/Cadrage simulation F1 2026.md` (Godot .NET + noyau C# à 1 kHz, 7 étapes, 9 décisions).
+
+| Étape | Critère de sortie | Statut |
+|---|---|---|
+| Cadrage technique | Moteur, physique, circuit, données, risques | Fait (28/10/2026) |
+| 0. Simulation de tour en Python | Pole (1:34.035) et pointe (341,9 km/h) dans la tolérance fixée | À faire |
+| 1. COTA en maquette grise | 5,51 km, dénivelé ≈ 30 m, profil conforme à l'altitude d'OpenF1 | À faire |
+| 2. Voiture conduisible à la manette | Tours stables, départ arrêté, stands ; tests verts | À faire |
+| 3. Monoplace 2026 calibrée | Vitesses, freinages, pointes proches des médianes réelles | À faire |
+| 4. Réel contre simulé | Fantôme de pole synchronisé, course rejouée de bout en bout | À faire |
+| 5. Course et habillage | Course complète jouable, image stable | À faire |
+| 6. Volant (optionnel) | Retour de force à 360 Hz ou plus | Idée |
+
+Décision à prendre avant l'étape 0 : chiffrer le « réalisme » (tolérances sur le temps au tour, les vitesses aux pièges, les points de freinage). Les autres décisions ouvertes sont sur la page de suivi et dans Notion.
