@@ -6,9 +6,11 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 
+import f1commun as f1
 import pred_grille as pg
 
 K_FORME = 5
+ECART_MAX = 5.0  # % du meilleur temps de qualif
 FILIATION = {
     "lotus-f1": "enstone", "renault": "enstone", "alpine": "enstone",
     "sauber": "hinwil", "alfa-romeo": "hinwil", "kick-sauber": "hinwil", "audi": "hinwil",
@@ -34,6 +36,18 @@ def charger(a_venir: pd.DataFrame | None = None) -> pd.DataFrame:
     # Départ des stands : derrière la grille, par qualif puis numéro de voiture (clé extérieure à la course).
     cle = np.where(d.grille_num.notna(), d.grille_num, 1000 + d.qualif.fillna(99) + numero / 1000)
     d["grille"] = d.assign(c=cle).groupby("race_id").c.rank(method="first").astype(int)
+    # Tour 3 : écart du meilleur temps de qualif (Q1/Q2/Q3) au meilleur de la séance, en %, plafonné.
+    q = pd.read_sql(
+        """select rd.race_id, rd.driver_id pilote,
+                  min(coalesce(rd.qualifying_time_millis, 1e12), coalesce(rd.qualifying_q1_millis, 1e12),
+                      coalesce(rd.qualifying_q2_millis, 1e12), coalesce(rd.qualifying_q3_millis, 1e12)) t
+           from race_data rd where rd.type = 'QUALIFYING_RESULT'""", f1.f1db())
+    q.loc[q.t >= 1e12, "t"] = np.nan
+    d = d.merge(q, on=["race_id", "pilote"], how="left")
+    if "meilleur_qualif_ms" in d:  # course à venir : temps lus dans OpenF1
+        d["t"] = d.meilleur_qualif_ms.combine_first(d.t)
+    ecart = 100 * (d.t / d.groupby("race_id").t.transform("min") - 1)
+    d["ecart_qualif"] = ecart.clip(upper=ECART_MAX).fillna(ECART_MAX)
     lignee = d.equipe.map(FILIATION).fillna(d.equipe)
     f = pg.ajouter_forme(d.assign(equipe=lignee), K_FORME)
     d["forme_equipe"] = f.forme_equipe.to_numpy()
@@ -43,8 +57,8 @@ def charger(a_venir: pd.DataFrame | None = None) -> pd.DataFrame:
 class PLParEtape:
     """Plackett–Luce où le coefficient dépend de la place attribuée (groupes d'étapes)."""
 
-    def __init__(self, cols, groupes):
-        self.cols, self.groupes = list(cols), groupes
+    def __init__(self, cols, groupes, demi_vie=None):
+        self.cols, self.groupes, self.demi_vie = list(cols), groupes, demi_vie
 
     def _x(self, d):
         x = d.assign(log_grille=np.log(d.grille))[self.cols].astype(float).fillna(self.moy_)
@@ -56,7 +70,7 @@ class PLParEtape:
             g[a - 1 : min(b, n)] = i
         return g
 
-    def fit(self, d):
+    def fit(self, d, saison_notee=None):
         x = d.assign(log_grille=np.log(d.grille))[self.cols].astype(float)
         self.moy_, self.ect_ = x.mean(), x.std()
         d = d.sort_values(["race_id", "arrivee"])
@@ -68,6 +82,10 @@ class PLParEtape:
         for c, (a, n) in enumerate(zip(debut, taille)):
             X[c, :n], masque[c, :n] = xs[a : a + n], True
         gk = self._groupe_de_letape(N)
+        poids = np.ones(len(debut))
+        if self.demi_vie:  # tour 3 : poids 0,5^(âge / demi-vie), âge = saison notée − saison de la course
+            s = saison_notee or int(d.annee.max()) + 1
+            poids = 0.5 ** ((s - d.annee.to_numpy()[debut]) / self.demi_vie)
 
         def nll(theta):
             th = theta.reshape(G, F)
@@ -76,7 +94,7 @@ class PLParEtape:
             k = np.arange(N)
             with np.errstate(invalid="ignore"):
                 terme = U[gk, :, k] - L[gk, :, k]  # N × C : étape k jugée avec les coefficients de son groupe
-            return -np.sum(np.where(masque.T, terme, 0.0))
+            return -np.sum(np.where(masque.T, terme, 0.0) * poids[None, :])
 
         self.theta_ = minimize(nll, np.zeros(G * F), method="L-BFGS-B").x.reshape(G, F)
         return self
@@ -106,12 +124,15 @@ class PLParEtape:
         }
 
 
-def variantes():
-    return {
-        "R1": PLParEtape(["log_grille"], GROUPE_UNIQUE),
-        "P1": PLParEtape(["log_grille"], GROUPES_PAR_ETAPE),
-        "P2": PLParEtape(["log_grille", "forme_equipe"], GROUPES_PAR_ETAPE),
+def variantes(noms=("R1", "P1", "P2")):
+    toutes = {
+        "R1": lambda: PLParEtape(["log_grille"], GROUPE_UNIQUE),
+        "P1": lambda: PLParEtape(["log_grille"], GROUPES_PAR_ETAPE),
+        "P2": lambda: PLParEtape(["log_grille", "forme_equipe"], GROUPES_PAR_ETAPE),
+        "Q1": lambda: PLParEtape(["log_grille", "forme_equipe", "ecart_qualif"], GROUPES_PAR_ETAPE),
+        "Q2": lambda: PLParEtape(["log_grille", "forme_equipe", "ecart_qualif"], GROUPES_PAR_ETAPE, demi_vie=3),
     }
+    return {k: toutes[k]() for k in noms}
 
 
 def evaluer(modeles: dict, d: pd.DataFrame, n_tirages=4_000, seed=1):
@@ -127,7 +148,8 @@ def evaluer(modeles: dict, d: pd.DataFrame, n_tirages=4_000, seed=1):
             b = {k: float(np.mean((p[k] - ev[k]) ** 2)) for k in ev}
             lignes.append({"race_id": rid, "annee": c.annee.iat[0], "gp": c.gp.iat[0], "variante": nom,
                            "brier3": np.mean(list(b.values())), **{f"brier_{k[2:]}": v for k, v in b.items()},
-                           "logloss_vainqueur": float(-np.log(p["p_victoire"][y == 1][0]))})
+                           "logloss_vainqueur": float(-np.log(p["p_victoire"][y == 1][0])),
+                           "p_poleman": float(p["p_victoire"][0]), "poleman_gagne": bool(y[0] == 1)})
             calib.append(pd.DataFrame({"variante": nom, "race_id": rid,
                                        **{k: p[k] for k in ev}, **{f"obs_{k[2:]}": v for k, v in ev.items()}}))
     return pd.DataFrame(lignes), pd.concat(calib)
