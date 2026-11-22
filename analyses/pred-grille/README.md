@@ -90,3 +90,21 @@ Run unique (`uv run python analyses/pred-grille/src/banc.py`), chiffres dans `re
 **Rapporté sans décider.** Les trois Brier séparés, le log-loss du vainqueur, la calibration par tranche ; puis, réajusté sur 2014–2024, le test 2025–2026, déjà consommé pour les probabilités : il confirme ou infirme, sans rien découvrir. Optimisme : Δ en origine glissante contre Δ sur le test. Limite connue, non traitée : un modèle ajusté avant 2025 sous-estimera la domination du poleman de 2025–2026 (69 %).
 
 **Ordre des opérations.** Fiche et code committés avant tout run ; run de sélection, commit ; puis seulement le test. Pronostics du Qatar et d'Abou Dabi écrits avant la course, notés après (n = 2, descriptif).
+
+## Verdict — tour 2 (22/11/2026)
+Sélection en origine glissante (68 courses, 2022–2024), committée avant le test (`banc2.py selection`, puis `banc2.py test`) :
+- **P1 RETENUE** contre R1 : Δ Brier (3 événements) −0,0074, IC à 95 % [−0,0101 ; −0,0048].
+- **P2 remplace P1** : Δ −0,0086 [−0,0127 ; −0,0043]. Selon la règle, **les pronostics se font avec P2**.
+
+Test 2025–2026 (45 courses, déjà consommé pour les probabilités : il confirme ou infirme, sans rien découvrir) :
+- Contre R1, le gain est confirmé : P1 −0,011 [−0,014 ; −0,008], P2 −0,011 [−0,016 ; −0,007].
+- **P2 contre P1 n'est pas confirmé** : −0,0004 [−0,005 ; +0,005]. P2 est même un peu moins bon que P1 sur la victoire seule : +0,004 [+0,000 ; +0,009]. Optimisme de sélection : −0,0086 en sélection, −0,0004 au test. Le gain apporté par la forme d'équipe ne s'est pas transféré.
+- P(victoire) moyenne donnée au poleman : R1 23 %, P1 60 %, P2 46 %, contre 69 % de victoires réelles. Tous les modèles restent trop prudents sur la pole, comme annoncé.
+- Calibration de P2 sur le test : correcte pour le podium et les points (un podium annoncé entre 0,3 et 0,5 s'est réalisé 40 % du temps, entre 0,5 et 0,7, 64 %) ; plus lâche pour la victoire (annoncée entre 0,3 et 0,5, réalisée 56 % du temps, sur 25 pilotes).
+- Conséquence : P2 fait les pronostics, comme le veut la règle. P1 est enregistré à côté en témoin et noté lui aussi. Le choix entre les deux reste ouvert, puisque le test ne les sépare pas.
+
+Répétition à blanc sur Las Vegas 2026 (déjà courue, ce n'est pas un pronostic) : la chaîne OpenF1 → F1DB → modèle → note fonctionne. OpenF1 laisse à sa place de grille un pilote parti des stands (Lawson) : il faut le passer à la main.
+
+## Faire un pronostic
+1. Après les qualifs, et une fois les pénalités connues : `uv run python analyses/pred-grille/src/pronostic.py ecrire <race_id F1DB> <session_key des qualifs OpenF1> [ACR,…]`. ACR = pilotes annoncés au départ des stands. Qatar : `1171 11424` ; Abou Dabi : `1172` et la session des qualifs, à lire dans `f1.openf1("sessions", year=2026)`. Le fichier va dans `pronostics/` ; le committer avant le départ.
+2. Après la course : `f1.f1db(maj=True)`, puis `pronostic.py noter pronostics/<fichier>.csv`.

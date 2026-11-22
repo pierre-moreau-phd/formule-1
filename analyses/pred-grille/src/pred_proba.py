@@ -20,9 +20,16 @@ GROUPES_PAR_ETAPE = ((1, 1), (2, 2), (3, 3), (4, 10), (11, 99))
 GROUPE_UNIQUE = ((1, 99),)
 
 
-def charger() -> pd.DataFrame:
-    """Données du tour 1, avec les deux corrections de l'amendement 1."""
+def charger(a_venir: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Données du tour 1, avec les deux corrections de l'amendement 1.
+
+    `a_venir` : lignes d'une course pas encore courue (race_id, annee, date, gp, pilote, numero, equipe,
+    grille_num, qualif), ajoutées pour calculer leur grille et leur forme ; arrivee reste vide.
+    """
     d = pg.charger()
+    if a_venir is not None:
+        d = d[~d.race_id.isin(a_venir.race_id)]  # répétition à blanc sur une course déjà courue
+        d = pd.concat([d, a_venir.assign(arrive=False, grille_txt="pronostic")], ignore_index=True)
     numero = pd.to_numeric(d.numero, errors="coerce").fillna(0)
     # Départ des stands : derrière la grille, par qualif puis numéro de voiture (clé extérieure à la course).
     cle = np.where(d.grille_num.notna(), d.grille_num, 1000 + d.qualif.fillna(99) + numero / 1000)
