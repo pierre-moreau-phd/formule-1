@@ -129,6 +129,18 @@ Demande de Pierre : améliorer la prédiction de la pole. Écrit avant tout calc
 
 **Ordre des opérations** : fiche, puis code, committés ; run de sélection, commit ; puis le test.
 
+## Verdict — tour 3 (22/11/2026)
+Sélection en origine glissante sur 149 courses (2018–2024), committée avant le test (`banc3.py selection`, puis `banc3.py test`) :
+- **Q1 ÉCARTÉE.** Δ Brier de la victoire (Q1 − P2) +0,0001, IC à 95 % [−0,0004 ; +0,0007]. L'écart en qualif n'aide pas à désigner le vainqueur. Il aide un peu pour les points (−0,003 [−0,005 ; −0,001]), et le Brier des trois événements gagne −0,0011 [−0,0020 ; −0,0003]. Mais la règle juge sur la victoire. **P2 reste le modèle des pronostics.**
+- Q2, rapporté seulement : rien de plus que Q1 (Δ victoire +0,0000 [−0,0002 ; +0,0002]).
+- Test 2025–2026, en confirmation : même lecture. Victoire Q1 − P2 −0,0002 [−0,0007 ; +0,0003].
+
+**Ce que le tour apprend sur la pole.** Sur 2018–2024, P2 n'est pas trop prudent : il donne en moyenne 54 % de victoire au poleman, qui a gagné 51 % des courses (de 38 % en 2019 à 64 % en 2023). Le défaut ne concerne que 2025–2026 : 44 à 48 % annoncés, 67 % puis 71 % réalisés.
+
+Contrôle descriptif, non pré-enregistré (`glissant_descriptif.py`) : réajusté avant chaque course, comme pour un vrai pronostic, P2 annonce 46 % en 2025 et 52 % en 2026. Avec la pondération récente, 48 % et 56 %. L'écart se réduit sans se fermer.
+
+**Lecture.** Rien, dans la grille, la forme d'équipe ou l'écart en qualif, n'explique la conversion des poles de 2025–2026. Soit le règlement rend les dépassements plus durs, soit c'est une série (31 victoires sur 45, p ≈ 0,02 si la vraie part était de 53 %). Corriger ce point demande des données que le banc n'a pas encore vues : la saison 2027. Le tour ne recale pas le modèle sur 2025–2026, faute de pouvoir vérifier le résultat sur plus de deux courses. Pour le Qatar et Abou Dabi, il faut lire la chance donnée au poleman comme probablement sous-estimée.
+
 ## Faire un pronostic
 1. Après les qualifs, et une fois les pénalités connues : `uv run python analyses/pred-grille/src/pronostic.py ecrire <race_id F1DB> <session_key des qualifs OpenF1> [ACR,…]`. ACR = pilotes annoncés au départ des stands. Qatar : `1171 11424` ; Abou Dabi : `1172` et la session des qualifs, à lire dans `f1.openf1("sessions", year=2026)`. Le fichier va dans `pronostics/` ; le committer avant le départ.
 2. Après la course : `f1.f1db(maj=True)`, puis `pronostic.py noter pronostics/<fichier>.csv`.
