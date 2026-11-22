@@ -3,6 +3,7 @@
       (ACR = pilotes qui partent des stands, annoncés après la grille : OpenF1 les laisse à leur place)
   uv run python analyses/pred-grille/src/pronostic.py noter <fichier pronostic .csv>   # après f1.f1db(maj=True)
 """
+import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,6 +17,8 @@ import pred_proba as pp
 
 DOSSIER = Path(__file__).resolve().parents[1] / "pronostics"
 N_TIRAGES = 20_000
+NOMS_FR = {"qatar": "Qatar", "abu-dhabi": "Abou Dabi", "las-vegas": "Las Vegas", "sao-paulo": "São Paulo",
+           "mexico": "Mexique", "united-states": "États-Unis"}
 
 
 def grille_openf1(race_id: int, session_qualif: int, stands=()) -> pd.DataFrame:
@@ -47,7 +50,7 @@ def grille_openf1(race_id: int, session_qualif: int, stands=()) -> pd.DataFrame:
     return g.assign(**course.iloc[0].to_dict(), numero=g.driver_number.astype(str))
 
 
-def ecrire(race_id: int, session_qualif: int, stands=(), dossier: Path = DOSSIER) -> Path:
+def ecrire(race_id: int, session_qualif: int, stands=(), dossier: Path = DOSSIER, statut: str = "ecrit") -> Path:
     g = grille_openf1(race_id, session_qualif, stands)
     d = pp.charger(a_venir=g.drop(columns=["name_acronym", "driver_number"]))
     app = d[(d.date < g.date.iat[0]) & d.arrivee.notna()]
@@ -63,6 +66,16 @@ def ecrire(race_id: int, session_qualif: int, stands=(), dossier: Path = DOSSIER
     dossier.mkdir(exist_ok=True)
     fichier = dossier / f"{g.date.iat[0]}-{g.gp.iat[0]}.csv"
     out.round(4).to_csv(fichier, index=False)
+    # Document de la collection `pronostics` de la page de suivi (ArtifactData set, file_path).
+    doc = {"nom": NOMS_FR.get(g.gp.iat[0], g.gp.iat[0]), "gp": g.gp.iat[0], "date_course": g.date.iat[0],
+           "statut": statut, "ecrit_le": f"{datetime.now(timezone.utc):%Y-%m-%d}", "modele": "P2",
+           "courses": int(app.race_id.nunique()), "jusqu_au": app.date.max(),
+           "pilotes": [{"pilote": r.pilote, "grille": int(r.grille), "victoire": round(float(r.P2_p_victoire), 4),
+                        "podium": round(float(r.P2_p_podium), 4), "points": round(float(r.P2_p_points), 4)}
+                       for r in out.itertuples()]}
+    if stands:
+        doc["remarque"] = f"Départ des stands, passé à la main : {', '.join(stands)}."
+    fichier.with_suffix(".page.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1))
     print(f"Écrit le {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC, ajusté sur {app.race_id.nunique()} courses "
           f"jusqu'au {app.date.max()}")
     vue = out[["pilote", "grille", "P2_p_victoire", "P2_p_podium", "P2_p_points"]].copy()
@@ -94,6 +107,20 @@ def noter(fichier: Path) -> pd.DataFrame:
                        "vainqueur": x.loc[y == 1, "pilote"].iat[0], "brier3": np.mean(list(b.values())), **b})
     s = pd.DataFrame(lignes)
     print(s.round(3).to_string(index=False))
+    # Note et arrivées ajoutées au document de la page.
+    page = fichier.with_suffix(".page.json")
+    if page.exists():
+        doc = json.loads(page.read_text())
+        arr = dict(zip(r.pilote_ab, r.texte.fillna("")))
+        for x in doc["pilotes"]:
+            x["arrivee"] = arr.get(x["pilote"]) or "non partant"
+        p2, p1 = s.set_index("modele").loc["P2"], s.set_index("modele").loc["P1"]
+        doc["note"] = {"vainqueur": p2.vainqueur, "p_vainqueur": round(float(p2.p_vainqueur), 4),
+                       "rho_modele": round(float(p2.rho_ordre), 4), "rho_grille": round(float(p2.rho_grille), 4),
+                       "brier3": round(float(p2.brier3), 4), "brier3_temoin": round(float(p1.brier3), 4)}
+        if doc["statut"] == "ecrit":
+            doc["statut"] = "note"
+        page.write_text(json.dumps(doc, ensure_ascii=False, indent=1))
     return s
 
 
