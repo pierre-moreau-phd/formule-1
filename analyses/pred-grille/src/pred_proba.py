@@ -1,0 +1,136 @@
+"""Tour 2 : probabilités de victoire, podium et points. Plackett–Luce à coefficients par étape.
+
+Règles : amendement 1 de ../README.md (22/11/2026).
+"""
+import numpy as np
+import pandas as pd
+from scipy.optimize import minimize
+
+import pred_grille as pg
+
+K_FORME = 5
+FILIATION = {
+    "lotus-f1": "enstone", "renault": "enstone", "alpine": "enstone",
+    "sauber": "hinwil", "alfa-romeo": "hinwil", "kick-sauber": "hinwil", "audi": "hinwil",
+    "toro-rosso": "faenza", "alphatauri": "faenza", "rb": "faenza", "racing-bulls": "faenza",
+    "force-india": "silverstone", "racing-point": "silverstone", "aston-martin": "silverstone",
+    "marussia": "banbury", "manor": "banbury",
+}
+GROUPES_PAR_ETAPE = ((1, 1), (2, 2), (3, 3), (4, 10), (11, 99))
+GROUPE_UNIQUE = ((1, 99),)
+
+
+def charger() -> pd.DataFrame:
+    """Données du tour 1, avec les deux corrections de l'amendement 1."""
+    d = pg.charger()
+    numero = pd.to_numeric(d.numero, errors="coerce").fillna(0)
+    # Départ des stands : derrière la grille, par qualif puis numéro de voiture (clé extérieure à la course).
+    cle = np.where(d.grille_num.notna(), d.grille_num, 1000 + d.qualif.fillna(99) + numero / 1000)
+    d["grille"] = d.assign(c=cle).groupby("race_id").c.rank(method="first").astype(int)
+    lignee = d.equipe.map(FILIATION).fillna(d.equipe)
+    f = pg.ajouter_forme(d.assign(equipe=lignee), K_FORME)
+    d["forme_equipe"] = f.forme_equipe.to_numpy()
+    return d
+
+
+class PLParEtape:
+    """Plackett–Luce où le coefficient dépend de la place attribuée (groupes d'étapes)."""
+
+    def __init__(self, cols, groupes):
+        self.cols, self.groupes = list(cols), groupes
+
+    def _x(self, d):
+        x = d.assign(log_grille=np.log(d.grille))[self.cols].astype(float).fillna(self.moy_)
+        return ((x - self.moy_) / self.ect_).to_numpy()
+
+    def _groupe_de_letape(self, n):
+        g = np.empty(n, int)
+        for i, (a, b) in enumerate(self.groupes):
+            g[a - 1 : min(b, n)] = i
+        return g
+
+    def fit(self, d):
+        x = d.assign(log_grille=np.log(d.grille))[self.cols].astype(float)
+        self.moy_, self.ect_ = x.mean(), x.std()
+        d = d.sort_values(["race_id", "arrivee"])
+        xs = self._x(d)
+        _, debut, taille = np.unique(d.race_id.to_numpy(), return_index=True, return_counts=True)
+        N, F, G = pg.TAILLE_MAX, len(self.cols), len(self.groupes)
+        X = np.zeros((len(debut), N, F))
+        masque = np.zeros((len(debut), N), bool)
+        for c, (a, n) in enumerate(zip(debut, taille)):
+            X[c, :n], masque[c, :n] = xs[a : a + n], True
+        gk = self._groupe_de_letape(N)
+
+        def nll(theta):
+            th = theta.reshape(G, F)
+            U = np.where(masque[None], np.einsum("cnf,gf->gcn", X, th), -np.inf)  # G × C × N
+            L = np.logaddexp.accumulate(U[:, :, ::-1], axis=2)[:, :, ::-1]
+            k = np.arange(N)
+            with np.errstate(invalid="ignore"):
+                terme = U[gk, :, k] - L[gk, :, k]  # N × C : étape k jugée avec les coefficients de son groupe
+            return -np.sum(np.where(masque.T, terme, 0.0))
+
+        self.theta_ = minimize(nll, np.zeros(G * F), method="L-BFGS-B").x.reshape(G, F)
+        return self
+
+    def utilites(self, c):
+        """G × n : log-forces des pilotes de la course c sous chaque groupe d'étapes."""
+        return self.theta_ @ self._x(c).T
+
+    def proba(self, c, n_tirages, rng):
+        U = self.utilites(c)
+        n = U.shape[1]
+        gk = self._groupe_de_letape(n)
+        rangs = np.zeros((n_tirages, n), int)
+        pris = np.zeros((n_tirages, n), bool)
+        lignes = np.arange(n_tirages)
+        for k in range(n):
+            z = np.where(pris, -np.inf, U[gk[k]][None] + rng.gumbel(size=(n_tirages, n)))
+            choix = z.argmax(1)
+            rangs[lignes, choix] = k + 1
+            pris[lignes, choix] = True
+        u1 = U[0]
+        return {
+            "p_victoire": np.exp(u1 - np.logaddexp.reduce(u1)),
+            "p_podium": (rangs <= 3).mean(0),
+            "p_points": (rangs <= 10).mean(0),
+            "rang_moyen": rangs.mean(0),
+        }
+
+
+def variantes():
+    return {
+        "R1": PLParEtape(["log_grille"], GROUPE_UNIQUE),
+        "P1": PLParEtape(["log_grille"], GROUPES_PAR_ETAPE),
+        "P2": PLParEtape(["log_grille", "forme_equipe"], GROUPES_PAR_ETAPE),
+    }
+
+
+def evaluer(modeles: dict, d: pd.DataFrame, n_tirages=4_000, seed=1):
+    """Une ligne par (course, variante) ; calibration par pilote."""
+    rng = np.random.default_rng(seed)
+    lignes, calib = [], []
+    for rid, c in d.groupby("race_id", sort=False):
+        c = c.sort_values("grille")
+        y = c.arrivee.to_numpy()
+        ev = {"p_victoire": y == 1, "p_podium": y <= 3, "p_points": y <= 10}
+        for nom, m in modeles.items():
+            p = m.proba(c, n_tirages, rng)
+            b = {k: float(np.mean((p[k] - ev[k]) ** 2)) for k in ev}
+            lignes.append({"race_id": rid, "annee": c.annee.iat[0], "gp": c.gp.iat[0], "variante": nom,
+                           "brier3": np.mean(list(b.values())), **{f"brier_{k[2:]}": v for k, v in b.items()},
+                           "logloss_vainqueur": float(-np.log(p["p_victoire"][y == 1][0]))})
+            calib.append(pd.DataFrame({"variante": nom, "race_id": rid,
+                                       **{k: p[k] for k in ev}, **{f"obs_{k[2:]}": v for k, v in ev.items()}}))
+    return pd.DataFrame(lignes), pd.concat(calib)
+
+
+def calibration(calib: pd.DataFrame) -> pd.DataFrame:
+    out = []
+    for var, g in calib.groupby("variante"):
+        for k in ("p_victoire", "p_podium", "p_points"):
+            t = pd.cut(g[k], [0, .05, .15, .3, .5, .7, .85, 1.0001], include_lowest=True)
+            a = g.groupby(t, observed=True).agg(n=(k, "size"), p_moy=(k, "mean"), freq=(f"obs_{k[2:]}", "mean"))
+            out.append(a.reset_index(names="tranche").assign(variante=var, cible=k[2:]))
+    return pd.concat(out)

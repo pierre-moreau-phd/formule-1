@@ -18,7 +18,7 @@ def charger(annee_min: int = 2014) -> pd.DataFrame:
     d = pd.read_sql(
         """
         select r.id race_id, r.year annee, r.round manche, r.date, r.grand_prix_id gp,
-               rd.driver_id pilote, rd.constructor_id equipe,
+               rd.driver_id pilote, rd.driver_number numero, rd.constructor_id equipe,
                rd.position_display_order ordre, rd.position_number classe,
                rd.position_text texte, rd.race_grid_position_number grille_num,
                rd.race_grid_position_text grille_txt, rd.race_qualification_position_number qualif
