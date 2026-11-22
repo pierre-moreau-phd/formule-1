@@ -52,9 +52,41 @@ Après les qualifs : grille d'OpenF1 (pénalités appliquées), modèle retenu r
 Run unique (`uv run python analyses/pred-grille/src/banc.py`), chiffres dans `results/`. 5 521 lignes 2014–2026, 49 non-partants exclus ; `D_opt` 204 courses, `D_sel` 24, test 45 (24 en 2025, 21 en 2026, 929 lignes).
 
 - K = 5, choisi sur 2024 (Δρ : +0,004 à K = 3, +0,006 à K = 5, +0,005 à K = 10).
-- **R2 RETENUE.** Δρ (R2 − R0) = +0,027, IC à 95 % [+0,001 ; +0,056] sur 45 courses ; ρ moyen 0,678 contre 0,651. La borne basse dépasse à peine 0 : le gain est réel mais faible.
-- Le gain vient de 2026 : +0,055 [+0,016 ; +0,103] ; 2025 : +0,002 [−0,029 ; +0,034]. Rapporté sans décision séparée.
+- **R2 RETENUE, de justesse et sans robustesse.** Δρ (R2 − R0) = +0,027, IC bootstrap à 95 % [+0,001 ; +0,056] sur 45 courses ; ρ moyen 0,678 contre 0,651. C'est l'issue que donne la règle. Mais le résultat bascule dès qu'on change une condition (vérifié après la relecture du 22/11, à titre descriptif) :
+  - IC de Student [−0,002 ; +0,055], p = 0,068 ; permutation de signe p = 0,063 ; R2 bat R0 sur 26 courses sur 45 ;
+  - K = 3 : borne basse −0,006 ; K = 10 : −0,002 (K = 5 a bien été choisi sur 2024, sans voir le test) ;
+  - sans São Paulo 2026 (Δ = +0,41 à elle seule) : +0,018 [−0,004 ; +0,041].
+  
+  Lecture correcte : gain détecté de justesse, à confirmer, et non « gain réel ».
+- Par saison : 2026 +0,055 [+0,016 ; +0,103], 2025 +0,002 [−0,029 ; +0,034]. Lecture de sous-groupe faite après coup : le gain se concentre sur quelques courses où des voitures de tête partent loin (São Paulo 2026, Las Vegas 2025, Monza 2026), plutôt qu'il ne « vient de 2026 ».
 - Optimisme de sélection : +0,006 sur `D_sel` contre +0,027 sur le test. Le choix de K n'a pas fabriqué le gain.
 - Poids standardisés : grille −0,46, forme équipe −0,30, forme pilote −0,03. Le gain vient de la forme de l'équipe, presque rien de celle du pilote.
-- **Les probabilités ne sont pas utilisables**, ni pour R1 ni pour R2 : elles sont beaucoup trop plates en tête. R1 donne 23 % de victoire au poleman, alors que la pole a gagné 53 % des courses de 2014–2023 et 69 % de celles de 2025–2026 (diagnostic calculé après le run). Calibration sur le test : un P(podium) annoncé entre 0,3 et 0,5 s'est réalisé 71 % (R1) et 76 % (R2) du temps ; entre 0,05 et 0,15, 1 à 2 %. R2 est même pire que R1 au log-loss du vainqueur : +0,114 [+0,048 ; +0,175]. Cause probable : un seul coefficient de grille règle tout l'ordre, de la lutte pour la victoire au fond du peloton, où dominent abandons et accrochages.
+- **Les probabilités ne sont pas utilisables**, ni pour R1 ni pour R2 : elles sont beaucoup trop plates en tête. R1 donne 23 % de victoire au poleman, alors que la pole a gagné 53 % des courses de 2014–2023 et 69 % de celles de 2025–2026 (diagnostic calculé après le run). Calibration sur le test : un P(podium) annoncé entre 0,3 et 0,5 s'est réalisé 71 % (R1) et 76 % (R2) du temps ; entre 0,05 et 0,15, 1 à 2 %. R2 est même pire que R1 au log-loss du vainqueur : +0,114 [+0,048 ; +0,175]. Cause, établie par la relecture : un seul coefficient de grille règle tout l'ordre, et c'est l'ordre du milieu de peloton qui l'aplatit. Ajusté sur la seule désignation du vainqueur, le modèle donne 60 % au poleman ; sur tout l'ordre, 23 % ; sur les seuls pilotes classés, encore 25 %. Les abandons n'y sont donc pas pour grand-chose (corrige la première version du verdict). S'y ajoute un changement d'époque : la pole a gagné 53 % des courses de 2014–2024, et 69 % de celles de 2025–2026.
 - Conséquence : l'ordre prédit par R2 est utilisable, pas ses pourcentages. Un tour 2 sur les probabilités est nécessaire avant le pronostic du Qatar. Le test y a déjà servi à repérer le défaut : il ne pourra que confirmer, pas découvrir.
+
+## Amendement 1 — tour 2 : les probabilités (22/11/2026)
+Écrit après le tour 1 et sa relecture, avant tout calcul du tour 2. Déjà vu au moment de l'écrire : la calibration de R1 et R2 sur le test 2025–2026, le taux de victoire depuis la pole par période (test compris), et les P(victoire du poleman) d'un Plackett–Luce ajusté sur les premières étapes seulement (relecture, ajustement 2014–2024). Rien n'a été calculé sur les saisons de sélection ci-dessous pour les probabilités.
+
+**Ce qui est tranché.** Les pourcentages des pronostics viennent du modèle retenu par ce tour, l'ordre affiché aussi (rang moyen simulé). R2 n'est plus utilisé pour les pronostics : son gain d'ordre n'est pas robuste et ses probabilités sont pires que celles de R1.
+
+**Corrections de données** (toutes les variantes du tour 2, R1 compris) : départs des stands départagés par le numéro de voiture et non plus par l'ordre de la requête ; forme d'équipe suivie par filiation (Lotus → Renault → Alpine ; Sauber → Alfa Romeo → Kick Sauber → Audi ; Toro Rosso → AlphaTauri → RB → Racing Bulls ; Force India → Racing Point → Aston Martin ; Marussia → Manor). Forme pilote abandonnée (poids nul, et elle mesure surtout la place de départ habituelle).
+
+**Variantes.**
+| Nom | log-force à l'étape k (k = place attribuée) |
+|---|---|
+| R1 (référence) | a·log(grille), le même coefficient à toutes les étapes |
+| P1 « par étape, grille » | a_g(k)·log(grille), groupes d'étapes {1}, {2}, {3}, {4–10}, {11 et au-delà} |
+| P2 « par étape, grille + équipe » | a_g(k)·log(grille) + b_g(k)·forme équipe (K = 5, repris du tour 1), mêmes groupes |
+
+**Sélection en origine glissante, dans 2014–2024 seulement.** Ajusté sur 2014–2021, noté sur 2022 ; 2014–2022 → 2023 ; 2014–2023 → 2024. Les 68 courses notées sont regroupées.
+
+**Métrique primaire.** Score de Brier moyen de trois événements (victoire, podium, points), sur tous les partants, moyenné par course. Plus bas = mieux. P(victoire) exacte ; P(podium) et P(points) par 4 000 tirages à graine fixe (bruit ≈ 0,005 sur une probabilité).
+
+**Règle de décision** (Δ apparié par course, bootstrap de 10 000 tirages, IC à 95 %, sur les 68 courses) :
+- P1 est RETENUE si la borne haute de l'IC du Δ (P1 − R1) est < 0. Sinon, les pronostics ne donnent que l'ordre (R1 = la grille), sans pourcentages.
+- P2 remplace P1 seulement si la borne haute de l'IC du Δ (P2 − P1) est < 0. Sinon, c'est la plus simple qui reste.
+- On ne choisira pas après coup la métrique sur laquelle annoncer un gain.
+
+**Rapporté sans décider.** Les trois Brier séparés, le log-loss du vainqueur, la calibration par tranche ; puis, réajusté sur 2014–2024, le test 2025–2026, déjà consommé pour les probabilités : il confirme ou infirme, sans rien découvrir. Optimisme : Δ en origine glissante contre Δ sur le test. Limite connue, non traitée : un modèle ajusté avant 2025 sous-estimera la domination du poleman de 2025–2026 (69 %).
+
+**Ordre des opérations.** Fiche et code committés avant tout run ; run de sélection, commit ; puis seulement le test. Pronostics du Qatar et d'Abou Dabi écrits avant la course, notés après (n = 2, descriptif).
