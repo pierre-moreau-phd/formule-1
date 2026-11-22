@@ -48,5 +48,13 @@ Disjonction vérifiée par assertion sur les identifiants de course.
 ## Pronostics
 Après les qualifs : grille d'OpenF1 (pénalités appliquées), modèle retenu réajusté sur 2014 → dernière course, 20 000 tirages Plackett–Luce. Pronostic écrit avant la course, noté après (ρ, vainqueur, podium).
 
-## Verdict
-*(à compléter après le run)*
+## Verdict — tour 1 (22/11/2026)
+Run unique (`uv run python analyses/pred-grille/src/banc.py`), chiffres dans `results/`. 5 521 lignes 2014–2026, 49 non-partants exclus ; `D_opt` 204 courses, `D_sel` 24, test 45 (24 en 2025, 21 en 2026, 929 lignes).
+
+- K = 5, choisi sur 2024 (Δρ : +0,004 à K = 3, +0,006 à K = 5, +0,005 à K = 10).
+- **R2 RETENUE.** Δρ (R2 − R0) = +0,027, IC à 95 % [+0,001 ; +0,056] sur 45 courses ; ρ moyen 0,678 contre 0,651. La borne basse dépasse à peine 0 : le gain est réel mais faible.
+- Le gain vient de 2026 : +0,055 [+0,016 ; +0,103] ; 2025 : +0,002 [−0,029 ; +0,034]. Rapporté sans décision séparée.
+- Optimisme de sélection : +0,006 sur `D_sel` contre +0,027 sur le test. Le choix de K n'a pas fabriqué le gain.
+- Poids standardisés : grille −0,46, forme équipe −0,30, forme pilote −0,03. Le gain vient de la forme de l'équipe, presque rien de celle du pilote.
+- **Les probabilités ne sont pas utilisables**, ni pour R1 ni pour R2 : elles sont beaucoup trop plates en tête. R1 donne 23 % de victoire au poleman, alors que la pole a gagné 53 % des courses de 2014–2023 et 69 % de celles de 2025–2026 (diagnostic calculé après le run). Calibration sur le test : un P(podium) annoncé entre 0,3 et 0,5 s'est réalisé 71 % (R1) et 76 % (R2) du temps ; entre 0,05 et 0,15, 1 à 2 %. R2 est même pire que R1 au log-loss du vainqueur : +0,114 [+0,048 ; +0,175]. Cause probable : un seul coefficient de grille règle tout l'ordre, de la lutte pour la victoire au fond du peloton, où dominent abandons et accrochages.
+- Conséquence : l'ordre prédit par R2 est utilisable, pas ses pourcentages. Un tour 2 sur les probabilités est nécessaire avant le pronostic du Qatar. Le test y a déjà servi à repérer le défaut : il ne pourra que confirmer, pas découvrir.

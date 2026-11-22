@@ -1,0 +1,37 @@
+{
+  "lignes": 5521,
+  "exclus_non_partants": 49,
+  "D_opt": {
+    "saisons": "2014-2023",
+    "courses": 204
+  },
+  "D_sel": {
+    "saisons": "2024",
+    "courses": 24
+  },
+  "test": {
+    "saisons": "2025-2026",
+    "courses": 45,
+    "dont_2026": 21,
+    "lignes": 929
+  },
+  "disjonction": "assert_disjoints OK (identifiants de course)",
+  "K_retenu": 5,
+  "theta_R1": [
+    -0.6751
+  ],
+  "theta_R2": [
+    -0.4635,
+    -0.3036,
+    -0.0333
+  ],
+  "colonnes_R2": [
+    "log_grille",
+    "forme_equipe",
+    "forme_pilote"
+  ],
+  "forme_manquante_test": {
+    "forme_equipe": 5,
+    "forme_pilote": 8
+  }
+}
