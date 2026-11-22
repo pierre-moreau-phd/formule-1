@@ -135,7 +135,7 @@ Sélection en origine glissante sur 149 courses (2018–2024), committée avant 
 - Q2, rapporté seulement : rien de plus que Q1 (Δ victoire +0,0000 [−0,0002 ; +0,0002]).
 - Test 2025–2026, en confirmation : même lecture. Victoire Q1 − P2 −0,0002 [−0,0007 ; +0,0003].
 
-**Ce que le tour apprend sur la pole.** Sur 2018–2024, P2 n'est pas trop prudent : il donne en moyenne 54 % de victoire au poleman, qui a gagné 51 % des courses (de 38 % en 2019 à 64 % en 2023). Le défaut ne concerne que 2025–2026 : 44 à 48 % annoncés, 67 % puis 71 % réalisés.
+**Ce que le tour apprend sur la pole.** Sur 2018–2024, P2 n'est pas trop prudent : il donne en moyenne 54 % de victoire au poleman, qui a gagné 50 % des courses (de 38 % en 2019 à 64 % en 2023). Le défaut ne concerne que 2025–2026 : 44 à 48 % annoncés, 67 % puis 71 % réalisés.
 
 Contrôle descriptif, non pré-enregistré (`glissant_descriptif.py`) : réajusté avant chaque course, comme pour un vrai pronostic, P2 annonce 46 % en 2025 et 52 % en 2026. Avec la pondération récente, 48 % et 56 %. L'écart se réduit sans se fermer.
 
