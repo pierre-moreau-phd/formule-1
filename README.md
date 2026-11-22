@@ -48,8 +48,8 @@ Suivi : ces tableaux, la [page de suivi](https://claude.ai/artifact/PuijZvtwZo7k
 ### Prédictions
 | Sujet | Où | Statut |
 |---|---|---|
-| Résultat de course depuis la grille (F1DB, découpage par saison, intervalles de confiance) | — | **Prochaine étape** |
-| Pronostics en direct sur les GP restants de 2026 | — | Idée |
+| Résultat de course depuis la grille (F1DB, découpage par saison, intervalles de confiance) | `analyses/pred-grille/` | Fait (22/11/2026). Ordre : la forme d'équipe bat la grille de justesse, sans robustesse. Probabilités : Plackett–Luce par étape (P2), bien meilleur que la grille probabilisée, mais encore trop prudent sur la pole (46 % contre 69 % réel) |
+| Pronostics en direct sur les GP restants de 2026 | `analyses/pred-grille/pronostics/` | **Prochaine étape** : Qatar après les qualifs du 28/11, puis Abou Dabi (05/12) |
 | Rythme de course depuis les longs relais des essais libres | — | Idée |
 | Stratégie : nombre d'arrêts et fenêtres | — | Idée |
 | Simulation de course Monte Carlo | — | Idée |
