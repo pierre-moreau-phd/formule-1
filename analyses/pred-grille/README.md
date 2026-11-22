@@ -105,6 +105,30 @@ Test 2025–2026 (45 courses, déjà consommé pour les probabilités : il confi
 
 Répétition à blanc sur Las Vegas 2026 (déjà courue, ce n'est pas un pronostic) : la chaîne OpenF1 → F1DB → modèle → note fonctionne. OpenF1 laisse à sa place de grille un pilote parti des stands (Lawson) : il faut le passer à la main.
 
+## Amendement 2 — tour 3 : la pole (22/11/2026)
+Demande de Pierre : améliorer la prédiction de la pole. Écrit avant tout calcul du tour 3. Déjà vu au moment de l'écrire : tout ce que publient les tours 1 et 2, dont la P(victoire) moyenne du poleman sur le test (P2 46 %, P1 60 %, réel 69 %) et la part de victoires depuis la pole par période (53 % en 2014–2023, 46 % en 2024, 69 % en 2025–2026). Des temps de qualif, seuls les effectifs par saison ont été regardés : moins de 2 % de lignes sans temps.
+
+**Deux causes possibles.** La grille ne dit pas de combien le poleman est devant : une pole avec 0,4 s d'avance ne vaut pas une pole à 0,01 s. Et la domination du poleman change d'une époque à l'autre, alors que le modèle pèse 2014 autant que 2024.
+
+**Variantes.** P2, le modèle actuel des pronostics, sert de référence.
+| Nom | Ce qui change par rapport à P2 |
+|---|---|
+| Q1 « + écart en qualif » | variable ajoutée : écart du meilleur temps de qualif du pilote (Q1, Q2 ou Q3) au meilleur temps de la séance, en %, plafonné à 5 % ; sans temps → 5 % ; un coefficient par groupe d'étapes |
+| Q2 « + écart, récent d'abord » | Q1, vraisemblance pondérée par saison : poids 0,5^(âge / 3), âge = saison notée − saison de la course (demi-vie de 3 saisons, fixée, non réglée) |
+
+**Sélection en origine glissante 2018–2024** : 7 saisons, chacune notée avec un modèle ajusté sur toutes les saisons d'avant. 2018–2021 n'a jamais servi à noter des probabilités ; 2022–2024 a déjà servi au tour 2, donc l'optimisme de sélection s'y cumule (rapporté).
+
+**Métrique primaire** : Brier de la victoire, sur tous les partants, moyenné par course. **Garde-fou** : le Brier des trois événements (victoire, podium, points) ne doit pas se dégrader.
+
+**Règle** (Δ apparié par course, bootstrap de 10 000 tirages, IC à 95 %) :
+- Q1 est RETENUE contre P2 si la borne haute de l'IC du Δ Brier de la victoire est < 0 et si le Δ moyen du Brier des trois événements est ≤ 0. Sinon, P2 reste le modèle des pronostics.
+- Si Q1 est retenue, Q2 la remplace aux mêmes conditions, jugées contre Q1. Si Q1 est écartée, Q2 est seulement rapporté.
+- On ne choisira pas après coup la métrique sur laquelle annoncer un gain.
+
+**Rapporté sans décider** : P(victoire) moyenne du poleman contre la part réelle de victoires depuis la pole, par saison ; log-loss du vainqueur ; 2018–2021 seul ; test 2025–2026, déjà consommé, en confirmation.
+
+**Ordre des opérations** : fiche, puis code, committés ; run de sélection, commit ; puis le test.
+
 ## Faire un pronostic
 1. Après les qualifs, et une fois les pénalités connues : `uv run python analyses/pred-grille/src/pronostic.py ecrire <race_id F1DB> <session_key des qualifs OpenF1> [ACR,…]`. ACR = pilotes annoncés au départ des stands. Qatar : `1171 11424` ; Abou Dabi : `1172` et la session des qualifs, à lire dans `f1.openf1("sessions", year=2026)`. Le fichier va dans `pronostics/` ; le committer avant le départ.
 2. Après la course : `f1.f1db(maj=True)`, puis `pronostic.py noter pronostics/<fichier>.csv`.
