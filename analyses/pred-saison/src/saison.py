@@ -1,0 +1,253 @@
+"""Pronostic avant les qualifs et fin de saison 2026 — règles : ../README.md. Usage :
+  uv run python analyses/pred-saison/src/saison.py selection   # origine glissante 2022–2024, décision S0/S1
+  uv run python analyses/pred-saison/src/saison.py test        # 2025–2026, descriptif
+  uv run python analyses/pred-saison/src/saison.py qatar       # pronostic du Qatar sans la grille
+  uv run python analyses/pred-saison/src/saison.py saison      # Monte Carlo de la fin de saison
+  uv run python analyses/pred-saison/src/saison.py noter <fichier .csv>   # après f1.f1db(maj=True)
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ICI = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ICI.parent / "pred-grille" / "src"))
+
+import f1commun as f1  # noqa: E402
+import pred_grille as pg  # noqa: E402
+import pred_proba as pp  # noqa: E402
+from banc2 import deltas  # noqa: E402
+
+RES = ICI / "results"
+PRONOS = ICI / "pronostics"
+SAISONS_SEL = (2022, 2023, 2024)
+K_QUALIF = 5
+N_TIRAGES = 20_000
+BAREME = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+DERNIERE, QATAR, ABOU_DABI = 1170, 1171, 1172  # race_id F1DB : Las Vegas, Qatar, Abou Dabi 2026
+
+
+# --------------------------------------------------------------------------- données et modèles
+
+def charger(a_venir: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Données du tour 2, plus forme_qualif : place moyenne en qualif du pilote sur ses 5 dernières courses."""
+    d = pp.charger(a_venir).sort_values(["date", "race_id"], kind="stable").reset_index(drop=True)
+    d["forme_qualif"] = pg._moyenne_glissante_anterieure(d, "pilote", d["qualif"].astype(float), K_QUALIF)
+    return d
+
+
+class Uniforme:
+    """Témoin non informatif : victoire 1/n, podium 3/n, points 10/n."""
+
+    def fit(self, d):
+        return self
+
+    def proba(self, c, n_tirages, rng):
+        n = len(c)
+        return {"p_victoire": np.full(n, 1 / n), "p_podium": np.full(n, min(3, n) / n),
+                "p_points": np.full(n, min(10, n) / n), "rang_moyen": np.full(n, (n + 1) / 2)}
+
+
+def variantes():
+    return {"U": Uniforme(),
+            "S0": pp.PLParEtape(["forme_equipe"], pp.GROUPES_PAR_ETAPE),
+            "S1": pp.PLParEtape(["forme_equipe", "forme_qualif"], pp.GROUPES_PAR_ETAPE)}
+
+
+def retenu() -> str:
+    return json.loads((RES / "selection.json").read_text())["decision"]
+
+
+def tirer_rangs(m: pp.PLParEtape, c: pd.DataFrame, n_tirages: int, rng) -> np.ndarray:
+    """n_tirages × n : rang d'arrivée de chaque pilote (même tirage par étape que PLParEtape.proba)."""
+    U = m.utilites(c)
+    n = U.shape[1]
+    gk = m._groupe_de_letape(n)
+    rangs = np.zeros((n_tirages, n), int)
+    pris = np.zeros((n_tirages, n), bool)
+    lignes = np.arange(n_tirages)
+    for k in range(n):
+        z = np.where(pris, -np.inf, U[gk[k]][None] + rng.gumbel(size=(n_tirages, n)))
+        choix = z.argmax(1)
+        rangs[lignes, choix] = k + 1
+        pris[lignes, choix] = True
+    return rangs
+
+
+# --------------------------------------------------------------------------- sélection et test
+
+def selection():
+    d = charger()
+    r = []
+    for s in SAISONS_SEL:
+        app, ev = d[d.annee < s], d[d.annee == s]
+        pg.assert_disjoints(app, ev)
+        ms = {k: m.fit(app) for k, m in variantes().items()}
+        r.append(pp.evaluer(ms, ev)[0])
+    r = pd.concat(r)
+    RES.mkdir(exist_ok=True)
+    r.to_csv(RES / "selection_par_course.csv", index=False)
+    dl = deltas(r, [("S1", "S0"), ("S0", "U"), ("S1", "U")], "2022-2024")
+    dl.to_csv(RES / "selection_deltas.csv", index=False)
+    haut = dl.query("metrique == 'brier3'").set_index("comparaison").ic_haut
+    choix = "S1" if haut["S1 - S0"] < 0 else "S0"
+    (RES / "selection.json").write_text(json.dumps(
+        {"courses": int(r.race_id.nunique()), "decision": choix}, indent=2, ensure_ascii=False))
+    print(dl.query("metrique == 'brier3'").round(4).to_string(index=False))
+    print(f"\nDécision : {choix}")
+
+
+def test():
+    choix = retenu()
+    d = charger()
+    app, ev = d[d.annee <= 2024], d[d.annee >= 2025]
+    pg.assert_disjoints(app, ev)
+    ms = {"U": Uniforme(), choix: variantes()[choix].fit(app), "P2": pp.variantes(("P2",))["P2"].fit(app)}
+    r, calib = pp.evaluer(ms, ev)
+    r.to_csv(RES / "test_par_course.csv", index=False)
+    dl = pd.concat([deltas(r, [(choix, "U"), (choix, "P2")], "2025-2026"),
+                    deltas(r[r.annee == 2026], [(choix, "U"), (choix, "P2")], "2026")])
+    dl.to_csv(RES / "test_deltas.csv", index=False)
+    cal = pp.calibration(calib)
+    cal.to_csv(RES / "test_calibration.csv", index=False)
+    print(dl.query("metrique == 'brier3'").round(4).to_string(index=False))
+    print(cal.query("cible == 'victoire'").round(3).to_string(index=False))
+
+
+# --------------------------------------------------------------------------- pronostic et saison
+
+def plateau(race_id: int) -> pd.DataFrame:
+    """Les pilotes de Las Vegas, dans leur écurie, rattachés à la course à venir (grille inconnue)."""
+    con = f1.f1db()
+    course = pd.read_sql("select id race_id, year annee, date, grand_prix_id gp from race where id = ?",
+                         con, params=(race_id,))
+    p = pd.read_sql("""select rd.driver_id pilote, rd.driver_number numero, rd.constructor_id equipe,
+                              d.abbreviation acronyme
+                       from race_data rd join driver d on d.id = rd.driver_id
+                       where rd.race_id = ? and rd.type = 'RACE_RESULT'""", con, params=(DERNIERE,))
+    return p.assign(**course.iloc[0].to_dict(), grille_num=np.nan, qualif=np.nan)
+
+
+def modele_et_course(race_id: int):
+    """Modèle retenu ajusté sur toutes les courses antérieures, et lignes de la course à venir."""
+    a_venir = plateau(race_id)
+    d = charger(a_venir.drop(columns="acronyme"))
+    app = d[(d.date < a_venir.date.iat[0]) & d.arrivee.notna()]
+    m = variantes()[retenu()].fit(app)
+    c = d[d.race_id == race_id].merge(a_venir[["pilote", "acronyme"]], on="pilote").reset_index(drop=True)
+    return m, c, app
+
+
+def qatar():
+    m, c, app = modele_et_course(QATAR)
+    nom = retenu()
+    p = m.proba(c, N_TIRAGES, np.random.default_rng(QATAR))
+    out = c[["acronyme", "equipe", "forme_equipe", "forme_qualif"]].rename(columns={"acronyme": "pilote"})
+    for k in ("p_victoire", "p_podium", "p_points", "rang_moyen"):
+        out[f"{nom}_{k}"] = p[k]
+    out = out.sort_values(f"{nom}_rang_moyen")
+    PRONOS.mkdir(exist_ok=True)
+    fichier = PRONOS / "2026-11-29-qatar-avant-qualifs.csv"
+    out.round(4).to_csv(fichier, index=False)
+    print(f"Modèle {nom}, ajusté sur {app.race_id.nunique()} courses jusqu'au {app.date.max()}")
+    vue = out[["pilote", "equipe"]].assign(**{
+        "victoire %": (out[f"{nom}_p_victoire"] * 100).round(1), "podium %": (out[f"{nom}_p_podium"] * 100).round(0),
+        "points %": (out[f"{nom}_p_points"] * 100).round(0)})
+    print(vue.to_string(index=False))
+
+
+def resultats_saison(con) -> pd.DataFrame:
+    """Places en Grand Prix 2026 (pilote, écurie, place) pour le départage."""
+    return pd.read_sql("""select rd.driver_id pilote, rd.constructor_id equipe, rd.position_number place
+                          from race_data rd join race r on r.id = rd.race_id
+                          where r.year = 2026 and rd.type = 'RACE_RESULT' and rd.position_number is not null""",
+                       con)
+
+
+def classer(points: np.ndarray, places: np.ndarray, rng) -> np.ndarray:
+    """points : T × E ; places : T × E × P (nombre de 1res, 2es…). Renvoie la place finale T × E."""
+    T, E = points.shape
+    alea = rng.random((T, E))
+    final = np.zeros((T, E), int)
+    for t in range(T):
+        cles = [alea[t]] + [places[t, :, j] for j in range(places.shape[2] - 1, -1, -1)] + [points[t]]
+        ordre = np.lexsort(cles)[::-1]  # dernière clé = principale, décroissante
+        final[t, ordre] = np.arange(1, E + 1)
+    return final
+
+
+def saison():
+    con = f1.f1db()
+    m, c, _ = modele_et_course(QATAR)  # formes figées avant le Qatar, les mêmes pour Abou Dabi
+    rng = np.random.default_rng(2026)
+    rangs = np.stack([tirer_rangs(m, c, N_TIRAGES, rng) for _ in (QATAR, ABOU_DABI)])  # 2 × T × n
+    bareme = np.zeros(len(c) + 1, int)
+    bareme[1:11] = BAREME
+    gagnes = bareme[rangs]  # 2 × T × n
+    res = resultats_saison(con)
+    P = 26
+    sorties = {}
+    for niveau, cle, table in (("pilotes", "pilote", "race_driver_standing"),
+                               ("constructeurs", "equipe", "race_constructor_standing")):
+        col = "driver_id" if niveau == "pilotes" else "constructor_id"
+        dep = pd.read_sql(f"select {col} {cle}, points, position_display_order place from {table} "
+                          f"where race_id = ? order by place", con, params=(DERNIERE,))
+        ids = dep[cle].tolist()
+        idx = {x: i for i, x in enumerate(ids)}
+        E = len(ids)
+        pts = np.tile(dep.points.to_numpy(float), (N_TIRAGES, 1))
+        places = np.zeros((N_TIRAGES, E, P), np.int16)
+        for x, pl in zip(res[cle], res.place):
+            if x in idx and pl <= P:
+                places[:, idx[x], int(pl) - 1] += 1
+        for j, x in enumerate(c[cle]):
+            i = idx[x]
+            for course in range(2):
+                pts[:, i] += gagnes[course, :, j]
+                np.add.at(places, (np.arange(N_TIRAGES), i, rangs[course, :, j] - 1), 1)
+        final = classer(pts, places, np.random.default_rng(7))
+        lignes = []
+        for i, x in enumerate(ids):
+            dist = np.bincount(final[:, i], minlength=E + 1)[1:] / N_TIRAGES
+            lignes.append({cle: x, "points_avant": dep.points.iat[i], "place_avant": int(dep.place.iat[i]),
+                           "points_moyens": pts[:, i].mean(),
+                           **{f"p_{k + 1}": dist[k] for k in range(min(E, 10))}})
+        t = pd.DataFrame(lignes)
+        t["en_lutte"] = [1 - r[f"p_{r.place_avant}"] >= 0.01 if r.place_avant <= 10 else False
+                         for _, r in t.iterrows()]
+        t.to_csv(RES / f"fin_saison_{niveau}.csv", index=False)
+        sorties[niveau] = t
+        vue = t[t.place_avant <= 10].copy()
+        cols = [f"p_{k}" for k in range(1, 11) if f"p_{k}" in vue]
+        vue[cols] = (vue[cols] * 100).round(1)
+        print(f"\n{niveau} (% par place finale) :")
+        print(vue[[cle, "points_avant", "points_moyens"] + cols].round(1).to_string(index=False))
+    return sorties
+
+
+def noter(fichier: Path):
+    """Brier de victoire, podium, points et P(vainqueur) une fois la course dans F1DB."""
+    p = pd.read_csv(fichier)
+    nom = [c for c in p.columns if c.endswith("_p_victoire")][0].split("_")[0]
+    r = pg.charger()
+    r = r[(r.date == fichier.stem[:10])]
+    if r.empty:
+        raise SystemExit("Course pas encore dans F1DB : relancer f1.f1db(maj=True)")
+    ab = pd.read_sql("select id pilote, abbreviation from driver", f1.f1db())
+    x = p.merge(r.merge(ab, on="pilote")[["abbreviation", "arrivee"]], left_on="pilote", right_on="abbreviation")
+    y = x.arrivee.to_numpy()
+    ev = {"victoire": y == 1, "podium": y <= 3, "points": y <= 10}
+    b = {k: float(np.mean((x[f"{nom}_p_{k}"] - v) ** 2)) for k, v in ev.items()}
+    print({"modele": nom, "vainqueur": x.loc[y == 1, "pilote"].iat[0],
+           "p_vainqueur": round(float(x.loc[y == 1, f"{nom}_p_victoire"].iat[0]), 4),
+           "brier3": round(float(np.mean(list(b.values()))), 4), **{k: round(v, 4) for k, v in b.items()}})
+
+
+if __name__ == "__main__":
+    action = sys.argv[1]
+    if action == "noter":
+        noter(Path(sys.argv[2]))
+    else:
+        {"selection": selection, "test": test, "qatar": qatar, "saison": saison}[action]()
