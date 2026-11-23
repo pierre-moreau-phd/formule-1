@@ -39,4 +39,11 @@ Modèle retenu, ajusté sur toutes les courses jusqu'à Las Vegas 2026. Plateau 
 - Rapporté : probabilité de chaque place finale pour les pilotes et écuries encore en lutte (au moins 1 % d'une place différente de leur place actuelle), points moyens.
 
 ## Amendements
-(aucun)
+**A1 — 23/11/2026, écrit après les résultats et la relecture (`relecteur-methodo`), qui a déjà chiffré l'effet d'un choc d'écurie (τ = 0,8) : amendement non aveugle.**
+- **Sous-dispersion de la fin de saison.** Au test, la dispersion des points est juste sur une course, mais sous-estimée d'environ 30 % sur deux courses consécutives (résidus corrélés d'une course à l'autre). Ajout d'un **choc d'écurie** δ ~ N(0, τ²), tiré une fois par saison simulée et par écurie, ajouté aux log-forces des deux voitures pour les deux courses.
+- **Calibrage de τ**, codé et versionné : paires de courses consécutives de 2025–2026, S1 ajusté sur 2014–2024, formes figées à la première course de la paire, 3 000 tirages par paire. D = Σ(points observés − espérance)² / Σ variance simulée, sur les points cumulés des deux courses. τ retenu dans {0 ; 0,2 ; 0,4 ; 0,6 ; 0,8 ; 1,0 ; 1,2}, le plus proche de D = 1. D sur une course rapporté aussi.
+- Les deux versions sont publiées (sans choc, choc calibré) et la fin de saison est annoncée **en fourchette** entre les deux.
+- **Places en lutte** : la distribution porte sur toutes les places finales (la version de la fiche s'arrêtait à la 10e et ne marquait rien au-delà) ; « en lutte » = au moins 1 % d'une place différente de la place actuelle, quel que soit le rang.
+- **Affichage** : probabilités arrondies au point de pourcentage, « < 1 % » en dessous.
+- **Pronostic du Qatar inchangé** : une course seule est bien dispersée au test (D ≈ 1). Sa lecture change : voir le verdict.
+- `noter` calcule aussi le ρ de l'ordre prédit (rang moyen).

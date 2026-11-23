@@ -2,7 +2,9 @@
   uv run python analyses/pred-saison/src/saison.py selection   # origine glissante 2022–2024, décision S0/S1
   uv run python analyses/pred-saison/src/saison.py test        # 2025–2026, descriptif
   uv run python analyses/pred-saison/src/saison.py qatar       # pronostic du Qatar sans la grille
-  uv run python analyses/pred-saison/src/saison.py saison      # Monte Carlo de la fin de saison
+  uv run python analyses/pred-saison/src/saison.py saison      # Monte Carlo de la fin de saison (version de la fiche)
+  uv run python analyses/pred-saison/src/saison.py tau         # amendement A1 : calibrage du choc d'écurie
+  uv run python analyses/pred-saison/src/saison.py saison_a1   # amendement A1 : sans choc et choc calibré
   uv run python analyses/pred-saison/src/saison.py noter <fichier .csv>   # après f1.f1db(maj=True)
 """
 import json
@@ -27,6 +29,7 @@ K_QUALIF = 5
 N_TIRAGES = 20_000
 BAREME = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
 DERNIERE, QATAR, ABOU_DABI = 1170, 1171, 1172  # race_id F1DB : Las Vegas, Qatar, Abou Dabi 2026
+TAUS = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2)  # amendement A1
 
 
 # --------------------------------------------------------------------------- données et modèles
@@ -60,20 +63,62 @@ def retenu() -> str:
     return json.loads((RES / "selection.json").read_text())["decision"]
 
 
-def tirer_rangs(m: pp.PLParEtape, c: pd.DataFrame, n_tirages: int, rng) -> np.ndarray:
-    """n_tirages × n : rang d'arrivée de chaque pilote (même tirage par étape que PLParEtape.proba)."""
-    U = m.utilites(c)
-    n = U.shape[1]
+def tirer_rangs(m: pp.PLParEtape, c: pd.DataFrame, n_tirages: int, rng, delta=None) -> np.ndarray:
+    """n_tirages × n : rang d'arrivée de chaque pilote (même tirage par étape que PLParEtape.proba).
+
+    delta (amendement A1) : n_tirages × n, choc ajouté aux log-forces de chaque tirage.
+    """
+    U = m.utilites(c)[None]  # 1 × G × n
+    if delta is not None:
+        U = U + delta[:, None, :]
+    n = U.shape[2]
     gk = m._groupe_de_letape(n)
     rangs = np.zeros((n_tirages, n), int)
     pris = np.zeros((n_tirages, n), bool)
     lignes = np.arange(n_tirages)
     for k in range(n):
-        z = np.where(pris, -np.inf, U[gk[k]][None] + rng.gumbel(size=(n_tirages, n)))
+        z = np.where(pris, -np.inf, U[:, gk[k], :] + rng.gumbel(size=(n_tirages, n)))
         choix = z.argmax(1)
         rangs[lignes, choix] = k + 1
         pris[lignes, choix] = True
     return rangs
+
+
+def calibrer_tau():
+    """Amendement A1 : τ du choc d'écurie qui ramène à 1 la dispersion des points sur deux courses au test."""
+    d = charger()
+    app, ev = d[d.annee <= 2024], d[d.annee >= 2025]
+    m = variantes()[retenu()].fit(app)
+    bar = np.zeros(40, int)
+    bar[1:11] = BAREME
+    T, lignes = 3000, []
+    for tau in TAUS:
+        rng = np.random.default_rng(21)
+        n1 = d1 = n2 = d2 = 0.0
+        paires = 0
+        for _, g in ev.groupby("annee"):
+            courses = g.sort_values("date").race_id.unique()
+            for a, b in zip(courses[:-1], courses[1:]):
+                ca = g[g.race_id == a].reset_index(drop=True)
+                cb = g[g.race_id == b].set_index("pilote")
+                eq = pd.factorize(ca.equipe)[0]
+                de = rng.normal(0, tau, (T, eq.max() + 1))[:, eq]
+                pa, pb = bar[tirer_rangs(m, ca, T, rng, de)], bar[tirer_rangs(m, ca, T, rng, de)]
+                ok = ca.pilote.isin(cb.index).to_numpy()
+                ya = bar[ca.arrivee.to_numpy()]
+                yb = np.array([bar[int(cb.arrivee[p])] if p in cb.index else 0 for p in ca.pilote])
+                cumul = pa + pb
+                n1 += ((ya - pa.mean(0)) ** 2)[ok].sum()
+                d1 += pa.var(0)[ok].sum()
+                n2 += ((ya + yb - cumul.mean(0)) ** 2)[ok].sum()
+                d2 += cumul.var(0)[ok].sum()
+                paires += 1
+        lignes.append({"tau": tau, "paires": paires, "D_1_course": n1 / d1, "D_2_courses": n2 / d2})
+    t = pd.DataFrame(lignes)
+    t["retenu"] = (t.D_2_courses - 1).abs() == (t.D_2_courses - 1).abs().min()
+    t.to_csv(RES / "calibrage_tau.csv", index=False)
+    print(t.round(3).to_string(index=False))
+    return float(t.loc[t.retenu, "tau"].iat[0])
 
 
 # --------------------------------------------------------------------------- sélection et test
@@ -178,11 +223,16 @@ def classer(points: np.ndarray, places: np.ndarray, rng) -> np.ndarray:
     return final
 
 
-def saison():
+def saison(tau=0.0, toutes_places=False, suffixe=""):
+    """Version de la fiche avec les valeurs par défaut ; amendement A1 : tau, toutes_places, suffixe."""
     con = f1.f1db()
     m, c, _ = modele_et_course(QATAR)  # formes figées avant le Qatar, les mêmes pour Abou Dabi
     rng = np.random.default_rng(2026)
-    rangs = np.stack([tirer_rangs(m, c, N_TIRAGES, rng) for _ in (QATAR, ABOU_DABI)])  # 2 × T × n
+    delta = None
+    if tau:
+        eq = pd.factorize(c.equipe)[0]
+        delta = np.random.default_rng(99).normal(0, tau, (N_TIRAGES, eq.max() + 1))[:, eq]  # même choc, 2 courses
+    rangs = np.stack([tirer_rangs(m, c, N_TIRAGES, rng, delta) for _ in (QATAR, ABOU_DABI)])  # 2 × T × n
     bareme = np.zeros(len(c) + 1, int)
     bareme[1:11] = BAREME
     gagnes = bareme[rangs]  # 2 × T × n
@@ -213,11 +263,14 @@ def saison():
             dist = np.bincount(final[:, i], minlength=E + 1)[1:] / N_TIRAGES
             lignes.append({cle: x, "points_avant": dep.points.iat[i], "place_avant": int(dep.place.iat[i]),
                            "points_moyens": pts[:, i].mean(),
-                           **{f"p_{k + 1}": dist[k] for k in range(min(E, 10))}})
+                           **{f"p_{k + 1}": dist[k] for k in range(E if toutes_places else min(E, 10))}})
         t = pd.DataFrame(lignes)
-        t["en_lutte"] = [1 - r[f"p_{r.place_avant}"] >= 0.01 if r.place_avant <= 10 else False
-                         for _, r in t.iterrows()]
-        t.to_csv(RES / f"fin_saison_{niveau}.csv", index=False)
+        if toutes_places:
+            t["en_lutte"] = [1 - r[f"p_{r.place_avant}"] >= 0.01 for _, r in t.iterrows()]
+        else:
+            t["en_lutte"] = [1 - r[f"p_{r.place_avant}"] >= 0.01 if r.place_avant <= 10 else False
+                             for _, r in t.iterrows()]
+        t.to_csv(RES / f"fin_saison_{niveau}{suffixe}.csv", index=False)
         sorties[niveau] = t
         vue = t[t.place_avant <= 10].copy()
         cols = [f"p_{k}" for k in range(1, 11) if f"p_{k}" in vue]
@@ -225,6 +278,25 @@ def saison():
         print(f"\n{niveau} (% par place finale) :")
         print(vue[[cle, "points_avant", "points_moyens"] + cols].round(1).to_string(index=False))
     return sorties
+
+
+def pourcent(p: float) -> str:
+    """Arrondi au point (amendement A1) : « < 1 » et « > 99 » aux extrémités."""
+    return "0" if p == 0 else "< 1" if p < 0.005 else "> 99" if p > 0.995 and p < 1 else str(round(p * 100))
+
+
+def saison_a1():
+    tau = float(pd.read_csv(RES / "calibrage_tau.csv").query("retenu").tau.iat[0])
+    for t, suffixe in ((0.0, "_a1_sans_choc"), (tau, "_a1_choc")):
+        print(f"\n===== {'sans choc' if t == 0 else f'choc d écurie, τ = {t}'} =====")
+        sorties = saison(t, True, suffixe)
+        for niveau, tab in sorties.items():
+            lutte = tab[tab.en_lutte]
+            cols = [c for c in tab.columns if c.startswith("p_")]
+            print(f"{niveau} en lutte :")
+            for _, r in lutte.iterrows():
+                places = {int(c[2:]): r[c] for c in cols if r[c] >= 0.005}
+                print("  ", r.iloc[0], {k: pourcent(v) for k, v in places.items()})
 
 
 def noter(fichier: Path):
@@ -241,6 +313,7 @@ def noter(fichier: Path):
     ev = {"victoire": y == 1, "podium": y <= 3, "points": y <= 10}
     b = {k: float(np.mean((x[f"{nom}_p_{k}"] - v) ** 2)) for k, v in ev.items()}
     print({"modele": nom, "vainqueur": x.loc[y == 1, "pilote"].iat[0],
+           "rho_ordre": round(pg.rho(x[f"{nom}_rang_moyen"].rank().to_numpy(), y), 4),
            "p_vainqueur": round(float(x.loc[y == 1, f"{nom}_p_victoire"].iat[0]), 4),
            "brier3": round(float(np.mean(list(b.values()))), 4), **{k: round(v, 4) for k, v in b.items()}})
 
@@ -250,4 +323,5 @@ if __name__ == "__main__":
     if action == "noter":
         noter(Path(sys.argv[2]))
     else:
-        {"selection": selection, "test": test, "qatar": qatar, "saison": saison}[action]()
+        {"selection": selection, "test": test, "qatar": qatar, "saison": saison, "tau": calibrer_tau,
+         "saison_a1": saison_a1}[action]()
