@@ -1,0 +1,4 @@
+gomme,circuits,delta_2026_2025,ic983_bas,ic983_haut,lecture,student_bas,student_haut,p_permutation,positifs,circuits_liste
+SOFT,8,-0.00020812850685579358,-0.02583853300279513,0.03589666546692121,pas de différence détectée,-0.044722873299332035,0.044306616285620444,1.0,4,austin catalunya hungaroring mexico-city monte-carlo singapore spielberg zandvoort
+MEDIUM,13,0.014068402768048502,-0.00939691076957288,0.042097361208309834,pas de différence détectée,-0.017796054655681494,0.045932860191778495,0.256591796875,9,austin baku catalunya hungaroring las-vegas mexico-city miami monte-carlo shanghai singapore spielberg suzuka zandvoort
+HARD,8,0.019421630815614224,0.003793713800779773,0.037080877398695374,changé en 2026,-0.004357078724773245,0.04320034035600169,0.0234375,7,austin hungaroring miami monte-carlo shanghai spielberg suzuka zandvoort

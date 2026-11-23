@@ -40,8 +40,8 @@ Suivi : ces tableaux, la [page de suivi](https://claude.ai/artifact/PuijZvtwZo7k
 ### Statistiques
 | Sujet | Où | Statut |
 |---|---|---|
-| Dégradation des pneus par gomme et âge | — | **Prochaine étape** |
-| Effet du règlement 2026 : 2025 contre 2026 par circuit | — | À faire |
+| Dégradation des pneus par gomme et âge (OpenF1 2023–2026, fiche pré-enregistrée + amendement A1) | `analyses/degradation-pneus/` | Fait (23/11/2026), relu. Par tour d'âge : tendre 0,066 s, médium 0,059 s, dur 0,050 s ; en 2026 les trois ≈ 0,05 s. Dur 2026 contre 2025 : +0,017 s/tour selon la règle, signal fragile ; rien de détecté pour tendre et médium |
+| Effet du règlement 2026 : 2025 contre 2026 par circuit | — | **Prochaine étape** (vérifier d'abord les nominations Pirelli C1–C5 par circuit) |
 | Dépassements : mode Overtake contre DRS | — | Idée |
 | Temps perdu aux stands par circuit | — | Idée |
 

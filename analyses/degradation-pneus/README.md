@@ -1,5 +1,7 @@
 # Dégradation des pneus par gomme et âge — fiche pré-enregistrée
 
+> **En bref** (ajouté le 23/11/2026, après résultats et relecture) : chaque tour d'âge coûte en moyenne 0,066 s en tendre, 0,059 s en médium et 0,050 s en dur (2023–2026, courses sèches, tendance carburant + piste retirée). En 2026, les trois gommes sont au même niveau (≈ 0,05 s). Face à 2025 sur les mêmes circuits, le dur se dégrade un peu plus (+0,017 s/tour) selon la règle fixée d'avance, mais ce signal est fragile ; rien de détecté pour la tendre et le médium. Un bug du filtre des neutralisations, trouvé à la relecture, a été corrigé par l'amendement A1 ; les deux versions donnent la même lecture.
+
 Écrite le 23/11/2026, **avant tout calcul de dégradation**. Seule la structure des données a été regardée : 91 courses archivées 2023–2026 (sprints exclus), 11 avec des relais intermédiaires ou pluie, vocabulaire des messages de neutralisation (`SAFETY CAR DEPLOYED`, `SAFETY CAR IN THIS LAP`, `VIRTUAL SAFETY CAR DEPLOYED` / `VSC DEPLOYED`, `VIRTUAL SAFETY CAR ENDING` / `VSC ENDING`, `RED FLAG`), gommes présentes (SOFT, MEDIUM, HARD, INTERMEDIATE, WET, 10 relais sans gomme). Aucun seuil ci-dessous ne bouge après résultats ; tout changement passe par un amendement daté, en fin de fiche.
 
 ## Question
@@ -47,6 +49,28 @@ Ce qui est mesuré est la **dégradation observée** : la perte de temps au tour
 - `results/gamma_par_course.csv` (course, circuit, saison, gomme, `γ`, `β`, effectifs) ; `results/q1.csv`, `results/q2.csv`, `results/sensibilite.csv`.
 - Figures : dégradation par gomme et par saison ; 2026 par circuit.
 - Verdict en fin de fiche, relu par `relecteur-methodo`.
+
+## Verdict (23/11/2026, relu par `relecteur-methodo`)
+Chiffres de la version corrigée (`results/a1/`, 79 courses sèches, 193 γ) ; ceux de la version de la fiche (`results/fiche/`, 77 courses) sont rappelés quand ils diffèrent. Figures : `results/fig_*.png`.
+
+**Contrôles.** `β < 0` dans 79 courses sur 79 (médiane −0,057 s/tour en 2023, −0,047 en 2026) : la tendance carburant + piste se comporte comme attendu. Ordre des gommes : tendre ≥ médium ≥ dur tient en moyenne (0,066 ≥ 0,059 ≥ 0,050), mais **échouait dans la version de la fiche** (tendre 0,0646 < médium 0,0650), à cause du bug corrigé par A1 et de courses différentes d'une gomme à l'autre. Dans la même course, le médium se dégrade plus que le dur (+0,011 s/tour, IC 95 % [+0,004 ; +0,018], 68 courses) ; tendre et médium ne se séparent pas (+0,005 [−0,013 ; +0,023], 44 courses).
+
+**Q1 — dégradation moyenne, 2023–2026** (s par tour d'âge, IC 95 %) : tendre 0,066 [0,048 ; 0,085] (46 courses), médium 0,059 [0,050 ; 0,069] (77), dur 0,050 [0,043 ; 0,058] (70). Par saison, la tendre passe de 0,086–0,106 en 2023–2024 à 0,047–0,050 en 2025–2026 ; en 2026 les trois gommes sont au même niveau (≈ 0,05). Ordre de grandeur utile : à 0,05 s par tour d'âge, un relais de 30 tours cumule ≈ 22 s de perte par rapport à des pneus neufs à chaque tour.
+
+**Q2 — 2026 contre 2025, même circuit** (IC 98,3 %) :
+| Gomme | Circuits | Δ (s/tour d'âge) | IC bootstrap (règle) | Lecture |
+|---|---|---|---|---|
+| Tendre | 9 | +0,005 | [−0,018 ; +0,038] | pas de différence détectée |
+| Médium | 14 | +0,014 | [−0,009 ; +0,040] | pas de différence détectée |
+| Dur | 9 | +0,017 | [+0,001 ; +0,034] | **changé selon la règle** (fiche : +0,019 [+0,004 ; +0,037], 8 circuits) |
+
+**Le changement du dur est fragile** et doit se lire comme un indice, pas comme un fait établi : la borne basse touche presque zéro ; l'IC de Student à 98,3 % contient zéro [−0,006 ; +0,039] ; la permutation exacte des signes donne p = 0,070 ; zéro rentre dans l'IC sans le γ non identifié d'Austin 2025 [−0,001 ; +0,026] ou sans les premiers tours de relais [−0,0005 ; +0,026]. Pour la tendre et le médium, « pas de différence détectée » ne veut pas dire « pas de différence » : les IC laissent la place à ±0,03 s/tour.
+
+**Ce que Δ ne mesure pas.** Pas « l'effet du règlement » : la gamme Pirelli 2026 est nouvelle (pneus plus étroits, C6 abandonné) et la gomme étiquetée « dure » n'est pas forcément le même composé d'une année à l'autre sur un circuit ; les nominations C1–C5 par circuit n'ont pas été vérifiées. La gestion d'énergie 2026 peut aussi changer le rythme au fil d'un relais.
+
+**Limites.** Dégradation observée, gestion des pilotes comprise. Les relais longs, qui pèsent le plus, sont ceux des pilotes qui dégradent ou gèrent le mieux : γ est plutôt sous-estimé. Modèle linéaire : ni falaise ni non-linéarité. γ dépend directement de la tendance `β` (même ordre de grandeur) : toute erreur sur `β` passe dans γ. Précision d'un γ isolé : erreur type médiane 0,009 s/tour, jusqu'à 0,16 ; 3 γ non identifiés (un seul décalage tour − âge : Hungaroring 2023 tendre, Yas Marina 2025 tendre, Austin 2025 dur). Chaque course pèse autant, qu'elle ait 17 ou 500 tours.
+
+**Pistes ouvertes.** Table des nominations Pirelli par circuit 2025–2026 (et Q2 limitée aux circuits où la dure n'a pas changé de composé) ; test de spécification (tour², résidus selon l'âge) ; modèle non linéaire pour la falaise, utile à la stratégie et à la simulation.
 
 ## Amendements
 **A1 — 23/11/2026, écrit après les résultats de la version de la fiche.** La relecture (`relecteur-methodo`) a montré deux défauts du filtre 4 dans le code et a relancé une version corrigée en mémoire, dont elle a donné les chiffres de Q2 : cet amendement n'est donc pas aveugle.
