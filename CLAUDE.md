@@ -19,7 +19,7 @@ Contexte pour Claude. Lire `README.md` (sources, utilisation, projets) avant de 
 ## Organisation
 - `essais/NN-sujet.ipynb` pour les tests ; `analyses/<sujet>/` pour une analyse aboutie, avec ses conclusions.
 - Ajouter chaque nouveau projet au tableau de son chantier (socle, statistiques, prédictions, jeu), dans « Projets » du `README.md`.
-- Le suivi vit à trois endroits, à tenir ensemble : le README ; la page de suivi https://claude.ai/artifact/PuijZvtwZo7kjZPRcAbrgh, dont les données (collections `taches`, `decisions`, `gp`, `journal`) se modifient avec l'outil ArtifactData, sans republier la page ; la page Notion « Formule 1 » (https://app.notion.com/p/408bd46694ae812c8a0adf21d5e1dcba). Après chaque avancée (analyse finie, étape du jeu, décision, archive relancée), mettre les trois à jour et ajouter une ligne au journal.
+- Le suivi vit à trois endroits, à tenir ensemble : le README ; la page de suivi https://claude.ai/artifact/PuijZvtwZo7kjZPRcAbrgh, dont les données (collections `taches`, `decisions`, `gp`, `journal`, `pronostics`, et le document `meta/pred` qui résume le modèle) se modifient avec l'outil ArtifactData, sans republier la page ; la page Notion « Formule 1 » (https://app.notion.com/p/408bd46694ae812c8a0adf21d5e1dcba). Après chaque avancée (analyse finie, étape du jeu, décision, archive relancée), mettre les trois à jour et ajouter une ligne au journal.
 
 ## Graphiques
 - `f1.style()` en tête ; couleurs de `f1.SERIES` dans l'ordre (jamais en boucle), `f1.PNEUS` pour les gommes.
@@ -29,6 +29,8 @@ Contexte pour Claude. Lire `README.md` (sources, utilisation, projets) avant de 
 ## Méthode
 - Expliciter les filtres (premier tour, tours aux stands, neutralisations) et la taille des échantillons.
 - Modèles prédictifs : découpage temporel (par course ou saison), jamais aléatoire ; donner des intervalles de confiance. Faire relire une analyse aboutie par l'agent `relecteur-methodo`.
+- Bancs pré-enregistrés : règles écrites et committées avant tout calcul, code committé avant le test, amendements datés (modèle : `analyses/pred-grille/README.md`).
+- Pronostics : `analyses/pred-grille/src/pronostic.py` après les qualifs, committé avant la course, noté après ; pousser le `.page.json` dans la collection `pronostics` de la page de suivi (mode d'emploi dans `analyses/pred-grille/README.md`).
 
 ## Git
 - Remote en SSH via l'alias `github.com-perso` (compte pierre-moreau-phd). Le compte gh actif est Pierre-mis : pour une commande `gh` sur ce repo, `gh auth switch --user pierre-moreau-phd`, puis revenir.

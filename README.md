@@ -28,7 +28,7 @@
 ## Projets
 Trois chantiers sur le même socle de données. Le jeu prendra des mois ; les analyses et les pronostics avancent à chaque Grand Prix et le nourrissent (usure des pneus, stratégie, simulation de tour).
 
-Suivi : ces tableaux, la [page de suivi](https://claude.ai/artifact/PuijZvtwZo7kjZPRcAbrgh) (statuts modifiables, décisions, calendrier, journal) et la [page Notion](https://app.notion.com/p/408bd46694ae812c8a0adf21d5e1dcba), à mettre à jour ensemble.
+Suivi : ces tableaux, la [page de suivi](https://claude.ai/artifact/PuijZvtwZo7kjZPRcAbrgh) (onglets : vue d'ensemble, pronostics, chantiers, décisions, calendrier, journal) et la [page Notion](https://app.notion.com/p/408bd46694ae812c8a0adf21d5e1dcba), à mettre à jour ensemble.
 
 ### Socle de données
 | Sujet | Où | Statut |
@@ -48,8 +48,8 @@ Suivi : ces tableaux, la [page de suivi](https://claude.ai/artifact/PuijZvtwZo7k
 ### Prédictions
 | Sujet | Où | Statut |
 |---|---|---|
-| Résultat de course depuis la grille (F1DB, découpage par saison, intervalles de confiance) | `analyses/pred-grille/` | Fait (22/11/2026). Ordre : la forme d'équipe bat la grille de justesse, sans robustesse. Probabilités : Plackett–Luce par étape (P2), bien meilleur que la grille probabilisée, mais encore trop prudent sur la pole (46 % contre 69 % réel) |
-| Pronostics en direct sur les GP restants de 2026 | `analyses/pred-grille/pronostics/` | **Prochaine étape** : Qatar après les qualifs du 28/11, puis Abou Dabi (05/12) |
+| Résultat de course depuis la grille (F1DB, découpage par saison, intervalles de confiance) | `analyses/pred-grille/` | Fait (22/11/2026), trois tours relus. Ordre : la forme d'équipe bat la grille de justesse, sans robustesse. Probabilités : Plackett–Luce par étape (P2), nettement meilleur que la grille seule. Pole : juste jusqu'en 2024 (54 % annoncés, 50 % réalisés), trop prudent en 2025–2026 (46–52 % contre 69 %) ; l'écart en qualif n'y change rien |
+| Pronostics en direct sur les GP restants de 2026 | `analyses/pred-grille/pronostics/`, onglet Pronostics de la page de suivi | **Prochaine étape** : Qatar après les qualifs du 28/11 (`pronostic.py ecrire 1171 11424`), puis Abou Dabi (05/12). Las Vegas refait après coup pour tester la chaîne |
 | Rythme de course depuis les longs relais des essais libres | — | Idée |
 | Stratégie : nombre d'arrêts et fenêtres | — | Idée |
 | Simulation de course Monte Carlo | — | Idée |
