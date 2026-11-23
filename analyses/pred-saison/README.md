@@ -38,6 +38,27 @@ Modèle retenu, ajusté sur toutes les courses jusqu'à Las Vegas 2026. Plateau 
 - **Simplification** : les formes ne bougent pas entre Qatar et Abou Dabi (pas de qualif simulée pour les recalculer), et les deux courses sont indépendantes sachant les forces. Les probabilités de fin de saison sont donc un peu trop resserrées si la forme réelle d'une écurie change.
 - Rapporté : probabilité de chaque place finale pour les pilotes et écuries encore en lutte (au moins 1 % d'une place différente de leur place actuelle), points moyens.
 
+## Verdict (23/11/2026, relu par `relecteur-methodo` : réserves sur la lecture, aucun chiffre faux, aucune fuite)
+**Sélection.** S1 retenue : ΔBrier3 (S1 − S0) −0,005 [−0,007 ; −0,003] sur 68 courses (2022–2024).
+
+**Test 2025–2026** (45 courses). S1 bat nettement le hasard au Brier3 (−0,040 [−0,048 ; −0,032]) et fait moins bien que P2, qui connaît la grille (+0,014 [+0,009 ; +0,018]). **Mais pour la victoire seule, S1 ne fait pas mieux qu'un tirage uniforme** (Brier de la victoire −0,004 [−0,008 ; +0,000]) : il est utile pour le podium et les points, pas pour désigner le vainqueur. Calibration de la victoire : juste entre 15 et 30 % (21 % annoncés, 20 % réalisés, 74 cas), trop confiante au-delà de 30 % (41 % annoncés, 24 % réalisés). En 2025–2026, c'est la qualif qui désigne le vainqueur, et la forme ne prédit pas la pole : P2 sous-estime le poleman, S1 surestime son favori.
+
+**Qatar, avant les qualifs** (`pronostics/2026-11-29-qatar-avant-qualifs.csv`, committé le 23/11). Ordres de grandeur, à ±5 points : Antonelli ≈ 1 chance sur 4 de gagner, Russell ≈ 1 sur 6, Norris, Verstappen, Hadjar et Leclerc ≈ 1 sur 9 chacun. Aucune probabilité ne dépasse 25 %, la zone où S1 est bien calibré. La comparaison avec P2 samedi n'apprendra rien sur une seule course : à cumuler avec Abou Dabi puis 2027.
+
+**Fin de saison** (20 000 saisons ; fourchette entre la version sans choc et le choc d'écurie τ = 0,8 de l'amendement A1). Antonelli et Mercedes sont champions arithmétiquement.
+| Lutte | Probabilités |
+|---|---|
+| Pilotes, 2e | Verstappen 95–98 % |
+| Pilotes, 3e | Russell 38–41 %, Norris 29 %, Hamilton 22–23 %, Leclerc 5–6 % |
+| Pilotes, 10e | Gasly 88–91 %, Lindblad 8–10 % |
+| Constructeurs, 3e | Red Bull 69–77 %, McLaren 23–31 % |
+| Constructeurs, 7e | Haas 52–53 %, Audi 44–45 % |
+| Constructeurs, 9e et 10e | Williams 9e 78–84 % ; Aston Martin 10e 79–84 % |
+
+Calibrage du choc : sans lui, la dispersion des points est juste sur une course (D = 0,99) mais trop faible sur deux (D = 1,36, 43 paires) ; τ = 0,8 ramène D à 1,00 sur deux courses, au prix d'une course seule un peu trop dispersée (D = 0,87). La lutte pour la 3e place pilotes bouge peu ; ce sont les quasi-certitudes qui s'élargissent.
+
+**Limites.** Aucun effet de circuit (Lusail, Yas Marina) ; incertitude des coefficients non propagée ; le bas du peloton est trop optimiste (Cadillac : ≈ 6,5 % de points par départ annoncés, 0 point en 42 départs), donc les luttes de la 7e à la 11e place des constructeurs sont les moins fiables. Plateau supposé identique à Las Vegas.
+
 ## Amendements
 **A1 — 23/11/2026, écrit après les résultats et la relecture (`relecteur-methodo`), qui a déjà chiffré l'effet d'un choc d'écurie (τ = 0,8) : amendement non aveugle.**
 - **Sous-dispersion de la fin de saison.** Au test, la dispersion des points est juste sur une course, mais sous-estimée d'environ 30 % sur deux courses consécutives (résidus corrélés d'une course à l'autre). Ajout d'un **choc d'écurie** δ ~ N(0, τ²), tiré une fois par saison simulée et par écurie, ajouté aux log-forces des deux voitures pour les deux courses.

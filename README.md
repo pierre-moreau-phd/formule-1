@@ -50,6 +50,7 @@ Suivi : ces tableaux, la [page de suivi](https://claude.ai/artifact/PuijZvtwZo7k
 |---|---|---|
 | Résultat de course depuis la grille (F1DB, découpage par saison, intervalles de confiance) | `analyses/pred-grille/` | Fait (22/11/2026), trois tours relus. Ordre : la forme d'équipe bat la grille de justesse, sans robustesse. Probabilités : Plackett–Luce par étape (P2), nettement meilleur que la grille seule. Pole : juste jusqu'en 2024 (54 % annoncés, 50 % réalisés), trop prudent en 2025–2026 (46–52 % contre 69 %) ; l'écart en qualif n'y change rien |
 | Pronostics en direct sur les GP restants de 2026 | `analyses/pred-grille/pronostics/`, onglet Pronostics de la page de suivi | **Prochaine étape** : Qatar après les qualifs du 28/11 (`pronostic.py ecrire 1171 11424`), puis Abou Dabi (05/12). Las Vegas refait après coup pour tester la chaîne |
+| Pronostic avant les qualifs et fin de saison 2026 (Monte Carlo) | `analyses/pred-saison/` | Fait (23/11/2026), relu. Sans la grille, S1 (forme d'écurie + qualifs du pilote) bat le hasard pour le podium et les points, pas pour la victoire. Qatar : Antonelli ≈ 25 %. Fin de saison : Verstappen 2e à 95–98 %, 3e place ouverte (Russell 38–41 %, Norris 29 %, Hamilton 22–23 %), Red Bull 3e des constructeurs à 69–77 % |
 | Rythme de course depuis les longs relais des essais libres | — | Idée |
 | Stratégie : nombre d'arrêts et fenêtres | — | Idée |
 | Simulation de course Monte Carlo | — | Idée |
