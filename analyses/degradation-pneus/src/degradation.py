@@ -1,8 +1,13 @@
 """Dégradation des pneus par gomme et âge — calcul conforme à la fiche (../README.md).
 
-uv run python analyses/degradation-pneus/src/degradation.py
-Écrit results/gamma_par_course.csv, filtres.csv, q1.csv, q2.csv, sensibilite.csv.
+uv run python analyses/degradation-pneus/src/degradation.py [fiche|a1]
+Écrit results/<version>/gamma_par_course.csv, filtres.csv, q1.csv, q2.csv, sensibilite.csv, controles.csv.
+Version « fiche » : code tel que committé avant le run (505a914). Version « a1 » : amendement A1 du 23/11
+(fin des neutralisations, libellé du drapeau rouge 2026). Sans argument : les deux.
 """
+import sys
+from itertools import product
+from math import exp, lgamma, pi, sqrt
 from pathlib import Path
 
 import numpy as np
@@ -35,15 +40,20 @@ def lire(dossier, nom):
     return pd.read_json(dossier / f"{nom}.json.gz")
 
 
-def intervalles_neutralises(rc):
-    """[début, fin] des voitures de sécurité et VSC, et instants des drapeaux rouges (filtre 4)."""
+def intervalles_neutralises(rc, corrige=False):
+    """[début, fin] des voitures de sécurité et VSC, et instants des drapeaux rouges (filtre 4).
+
+    corrige (amendement A1) : drapeau rouge reconnu aussi au libellé 2026 « RED FLAG - RACE SUSPENDED » ;
+    une neutralisation finit au premier de : son message de fin, un drapeau rouge, un nouveau déploiement.
+    """
     rc = rc.sort_values("date").reset_index(drop=True)
     msg = rc["message"].fillna("").str.upper()
     t = pd.to_datetime(rc["date"], utc=True)
     fin_course = pd.Timestamp.max.tz_localize("UTC")
+    rouge = (msg.str.startswith("RED FLAG") if corrige else (msg == "RED FLAG")) | (rc["flag"] == "RED")
     intervalles, rouges = [], []
     for i, m in msg.items():
-        if m == "RED FLAG" or (rc.at[i, "flag"] == "RED"):
+        if rouge[i]:
             rouges.append(t[i])
             continue
         if "DEPLOYED" not in m:
@@ -53,12 +63,17 @@ def intervalles_neutralises(rc):
             continue
         suite = msg[i + 1:]
         fins = suite[suite.str.contains("ENDING")] if vsc else suite[suite.str.contains("SAFETY CAR IN THIS LAP")]
-        fin = t[fins.index[0]] if len(fins) else fin_course
+        candidats = [t[fins.index[0]]] if len(fins) else []
+        if corrige:
+            coupe = suite[rouge[i + 1:] | suite.str.contains("DEPLOYED")]
+            if len(coupe):
+                candidats.append(t[coupe.index[0]])
+        fin = min(candidats) if candidats else fin_course
         intervalles.append((t[i], fin))
     return intervalles, sorted(set(rouges))
 
 
-def tours_propres(dossier, seuil=1.07, debut_releve=0):
+def tours_propres(dossier, seuil=1.07, debut_releve=0, corrige=False):
     """Applique les filtres 1 à 6. Renvoie (tours gardés, effectifs par étape) ; None si course humide."""
     stints = lire(dossier, "stints")
     eff = {}
@@ -89,7 +104,7 @@ def tours_propres(dossier, seuil=1.07, debut_releve=0):
     m = m[m["date_start"].notna()].copy()
     m["t0"] = pd.to_datetime(m["date_start"], utc=True, format="ISO8601")
     m["t1"] = m["t0"] + pd.to_timedelta(m["lap_duration"], unit="s")
-    intervalles, rouges = intervalles_neutralises(lire(dossier, "race_control"))
+    intervalles, rouges = intervalles_neutralises(lire(dossier, "race_control"), corrige)
     tous = lire(dossier, "laps")
     tous = tous[tous["date_start"].notna()].copy()
     tous["t0"] = pd.to_datetime(tous["date_start"], utc=True, format="ISO8601")
@@ -122,6 +137,15 @@ def tours_propres(dossier, seuil=1.07, debut_releve=0):
     return m[["driver_number", "stint_number", "lap_number", "compound", "age", "lap_duration"]], eff
 
 
+def quantile_t(p, ddl):
+    """Quantile p (> 0,5) de la loi de Student à ddl degrés de liberté, par intégration numérique."""
+    x = np.linspace(0, 60, 600_001)
+    c = exp(lgamma((ddl + 1) / 2) - lgamma(ddl / 2)) / sqrt(ddl * pi)
+    dens = c * (1 + x ** 2 / ddl) ** (-(ddl + 1) / 2)
+    rep = 0.5 + np.concatenate([[0], np.cumsum((dens[1:] + dens[:-1]) / 2 * np.diff(x))])
+    return float(np.interp(p, rep, x))
+
+
 # --------------------------------------------------------------------------- modèle
 
 def huber(X, y, k=1.345, iters=50):
@@ -142,7 +166,11 @@ def huber(X, y, k=1.345, iters=50):
 
 
 def ajuster(m, robuste=False):
-    """temps = α_pilote + δ_gomme + γ_gomme·âge + β·tour. Renvoie ({gomme: (γ, pilotes, tours)}, β) ou None."""
+    """temps = α_pilote + δ_gomme + γ_gomme·âge + β·tour.
+
+    Renvoie ({gomme: (γ, pilotes, tours, erreur type groupée par relais, décalages tour − âge distincts)}, β)
+    ou None. L'erreur type et les décalages (amendement A1) sont des diagnostics, jamais des filtres.
+    """
     # Une gomme n'est estimée que si au moins 3 pilotes y ont un relais gardé ; ses tours sont ôtés sinon.
     pilotes = m.groupby("compound")["driver_number"].nunique()
     gardees = [g for g in GOMMES if pilotes.get(g, 0) >= 3]
@@ -159,33 +187,48 @@ def ajuster(m, robuste=False):
     if np.linalg.matrix_rank(X) < X.shape[1]:
         return None
     coef = huber(X, y) if robuste else np.linalg.lstsq(X, y, rcond=None)[0]
+    # Erreur type groupée par relais (CR1), calculée sur les moindres carrés.
+    ols = np.linalg.lstsq(X, y, rcond=None)[0]
+    u = y - X @ ols
+    grp = pd.factorize(pd.Series(list(zip(m["driver_number"], m["stint_number"]))))[0]
+    G, (n, p) = grp.max() + 1, X.shape
+    S = np.zeros((G, p))
+    np.add.at(S, grp, X * u[:, None])
+    inv = np.linalg.pinv(X.T @ X)
+    V = inv @ (S.T @ S) @ inv * G / (G - 1) * (n - 1) / (n - p)
+    se = np.sqrt(np.clip(np.diag(V), 0, None))
     i0 = len(pil) + len(gardees) - 1
     res = {}
     for j, g in enumerate(gardees):
         sous = m[m["compound"] == g]
-        res[g] = (coef[i0 + j], sous["driver_number"].nunique(), len(sous))
+        decalages = (sous["lap_number"] - sous["age"]).nunique()
+        res[g] = (coef[i0 + j], sous["driver_number"].nunique(), len(sous), se[i0 + j], decalages)
     return res, coef[-1]
 
 
-def gammas(variante):
+def gammas(variante, corrige):
     seuil, debut, robuste = VARIANTES[variante]
     lignes, filtres = [], []
     for d in courses():
         saison = int(d.parent.name)
         cle, circuit = d.name.split("-", 1)
         circuit = circuit.removesuffix("-race")
-        m, eff = tours_propres(d, seuil, debut)
+        m, eff = tours_propres(d, seuil, debut, corrige)
         filtres.append({"saison": saison, "circuit": circuit, "session_key": int(cle), **eff})
         if m is None:
+            continue
+        if m.empty:
+            filtres[-1]["vide"] = True
             continue
         r = ajuster(m, robuste)
         if r is None:
             filtres[-1]["ecartee_rang"] = True
             continue
         res, beta = r
-        for g, (gam, npil, ntours) in res.items():
+        for g, (gam, npil, ntours, se, dec) in res.items():
             lignes.append({"saison": saison, "circuit": circuit, "session_key": int(cle), "gomme": g,
-                           "gamma": gam, "beta": beta, "pilotes": npil, "tours": ntours})
+                           "gamma": gam, "beta": beta, "pilotes": npil, "tours": ntours,
+                           "erreur_type": se, "decalages": dec, "identifie": dec >= 2})
     return pd.DataFrame(lignes), pd.DataFrame(filtres)
 
 
@@ -223,34 +266,63 @@ def q2(g, rng):
         if len(delta) < 2:
             continue
         moy, bas, haut = ic_moyenne(delta, 1 - 0.05 / 3, rng)
+        # Compléments (amendement A1), jamais décisionnels : IC de Student, permutation exacte des signes.
+        v = delta.to_numpy(float)
+        demi = quantile_t(1 - 0.05 / 6, len(v) - 1) * v.std(ddof=1) / sqrt(len(v))
+        signes = np.array(list(product([1, -1], repeat=len(v))))
+        p_perm = float(np.mean(np.abs((signes * v).mean(axis=1)) >= abs(v.mean()) - 1e-12))
         lignes.append({"gomme": gomme, "circuits": len(delta), "delta_2026_2025": moy,
                        "ic983_bas": bas, "ic983_haut": haut,
                        "lecture": "changé en 2026" if (bas > 0 or haut < 0) else "pas de différence détectée",
+                       "student_bas": moy - demi, "student_haut": moy + demi, "p_permutation": p_perm,
+                       "positifs": int((v > 0).sum()),
                        "circuits_liste": " ".join(sorted(commun))})
     return pd.DataFrame(lignes)
 
 
-def main():
-    SORTIE.mkdir(exist_ok=True)
+def controles(g, rng):
+    """β < 0, et ordre des gommes comparé dans la même course (amendement A1)."""
+    b = g.drop_duplicates("session_key")
+    lignes = [{"controle": "beta < 0", "courses": len(b), "valeur": float((b["beta"] < 0).mean()),
+               "bas": np.nan, "haut": np.nan}]
+    large = g.pivot_table(index="session_key", columns="gomme", values="gamma")
+    for a, c in [("SOFT", "MEDIUM"), ("MEDIUM", "HARD"), ("SOFT", "HARD")]:
+        d = (large[a] - large[c]).dropna()
+        moy, bas, haut = ic_moyenne(d, 0.95, rng)
+        lignes.append({"controle": f"{a} − {c}, même course", "courses": len(d), "valeur": moy,
+                       "bas": bas, "haut": haut, "part_positive": float((d > 0).mean())})
+    return pd.DataFrame(lignes)
+
+
+def main(version):
+    corrige = version == "a1"
+    dossier = SORTIE / version
+    dossier.mkdir(parents=True, exist_ok=True)
     sens = []
-    for variante in VARIANTES:
+    for variante in list(VARIANTES) + (["identifies_seuls"] if corrige else []):
         rng = np.random.default_rng(GRAINE)
-        g, f = gammas(variante)
+        if variante == "identifies_seuls":  # γ dont la gomme a au moins 2 décalages tour − âge
+            g = base[base["identifie"]]
+        else:
+            g, f = gammas(variante, corrige)
         r1, r2 = q1(g, rng), q2(g, rng)
         if variante == "base":
-            g.to_csv(SORTIE / "gamma_par_course.csv", index=False)
-            f.to_csv(SORTIE / "filtres.csv", index=False)
-            r1.to_csv(SORTIE / "q1.csv", index=False)
-            r2.to_csv(SORTIE / "q2.csv", index=False)
+            base = g
+            g.to_csv(dossier / "gamma_par_course.csv", index=False)
+            f.to_csv(dossier / "filtres.csv", index=False)
+            r1.to_csv(dossier / "q1.csv", index=False)
+            r2.to_csv(dossier / "q2.csv", index=False)
+            controles(g, np.random.default_rng(GRAINE)).to_csv(dossier / "controles.csv", index=False)
         for _, l in r1[r1["saison"] == "2023-2026"].iterrows():
             sens.append({"variante": variante, "question": "Q1 2023-2026", "gomme": l["gomme"],
                          "estimation": l["moyenne"], "bas": l["ic95_bas"], "haut": l["ic95_haut"]})
         for _, l in r2.iterrows():
             sens.append({"variante": variante, "question": "Q2 Δ 2026-2025", "gomme": l["gomme"],
                          "estimation": l["delta_2026_2025"], "bas": l["ic983_bas"], "haut": l["ic983_haut"]})
-        print(f"{variante} : {g['session_key'].nunique()} courses, {len(g)} estimations")
-    pd.DataFrame(sens).to_csv(SORTIE / "sensibilite.csv", index=False)
+        print(f"{version} {variante} : {g['session_key'].nunique()} courses, {len(g)} estimations")
+    pd.DataFrame(sens).to_csv(dossier / "sensibilite.csv", index=False)
 
 
 if __name__ == "__main__":
-    main()
+    for v in sys.argv[1:] or ["fiche", "a1"]:
+        main(v)

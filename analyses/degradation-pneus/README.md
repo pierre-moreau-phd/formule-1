@@ -49,4 +49,10 @@ Ce qui est mesuré est la **dégradation observée** : la perte de temps au tour
 - Verdict en fin de fiche, relu par `relecteur-methodo`.
 
 ## Amendements
-(aucun)
+**A1 — 23/11/2026, écrit après les résultats de la version de la fiche.** La relecture (`relecteur-methodo`) a montré deux défauts du filtre 4 dans le code et a relancé une version corrigée en mémoire, dont elle a donné les chiffres de Q2 : cet amendement n'est donc pas aveugle.
+- **Bug** : le message 2026 « RED FLAG - RACE SUSPENDED » (champ `flag` vide, 4 cas) n'était pas reconnu ; la règle des deux tours après un drapeau rouge ne s'appliquait donc jamais en 2026. C'est un écart du code à la fiche.
+- **Cas non prévu par la fiche** : une neutralisation sans message de fin (VSC changée en voiture de sécurité, drapeau rouge pendant la voiture de sécurité) courait jusqu'à la fin de la course et retirait tous les tours suivants (13 courses touchées, 3 vidées : Interlagos 2023, Melbourne 2023, Monza 2026). Désormais elle finit au premier de : son message de fin, un drapeau rouge, un nouveau déploiement.
+- Une course vidée par les filtres est notée « vide », non plus « écartée pour rang ».
+- Les deux versions sont publiées (`results/fiche/`, `results/a1/`) et la règle de Q2 est lue sur les deux. Aucun seuil ne change.
+- Ajouts descriptifs, jamais décisionnels : erreur type de chaque γ (groupée par relais) ; nombre de décalages tour − âge distincts par gomme (un seul décalage = γ non séparé de β, marqué « non identifié ») ; variante de sensibilité sans les γ non identifiés ; pour Q2, IC de Student à 98,3 % et permutation exacte des signes ; contrôle d'ordre comparé dans la même course.
+- Précision sur la sensibilité « sans les deux premiers tours » : le tour 1 et le tour de sortie étant déjà exclus, elle n'ôte en pratique qu'un ou deux tours de plus par relais ; elle s'applique avant le filtre 5.
