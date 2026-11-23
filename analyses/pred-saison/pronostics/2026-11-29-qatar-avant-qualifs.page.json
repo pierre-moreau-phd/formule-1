@@ -1,0 +1,167 @@
+{
+ "nom": "Qatar — avant les qualifs",
+ "gp": "qatar",
+ "date_course": "2026-11-29",
+ "statut": "ecrit",
+ "ecrit_le": "2026-11-23",
+ "modele": "S1",
+ "courses": 273,
+ "jusqu_au": "2026-11-22",
+ "remarque": "Sans la grille : modèle S1, forme récente de l'écurie + place moyenne du pilote en qualif sur ses 5 dernières courses. Sur 2025–2026, moins précis que le pronostic d'après les qualifs (Brier +0,014) mais nettement meilleur que le hasard (−0,040). À comparer samedi avec le pronostic P2 d'après les qualifs. Relecture méthodologique en cours.",
+ "pilotes": [
+  {
+   "pilote": "ANT",
+   "grille": null,
+   "victoire": 0.2484,
+   "podium": 0.5518,
+   "points": 0.929
+  },
+  {
+   "pilote": "RUS",
+   "grille": null,
+   "victoire": 0.1729,
+   "podium": 0.4423,
+   "points": 0.8955
+  },
+  {
+   "pilote": "NOR",
+   "grille": null,
+   "victoire": 0.1239,
+   "podium": 0.3695,
+   "points": 0.8702
+  },
+  {
+   "pilote": "VER",
+   "grille": null,
+   "victoire": 0.1152,
+   "podium": 0.3614,
+   "points": 0.866
+  },
+  {
+   "pilote": "HAD",
+   "grille": null,
+   "victoire": 0.1152,
+   "podium": 0.3566,
+   "points": 0.866
+  },
+  {
+   "pilote": "LEC",
+   "grille": null,
+   "victoire": 0.1136,
+   "podium": 0.3486,
+   "points": 0.8614
+  },
+  {
+   "pilote": "HAM",
+   "grille": null,
+   "victoire": 0.0637,
+   "podium": 0.2477,
+   "points": 0.8088
+  },
+  {
+   "pilote": "PIA",
+   "grille": null,
+   "victoire": 0.0271,
+   "podium": 0.1562,
+   "points": 0.7255
+  },
+  {
+   "pilote": "LAW",
+   "grille": null,
+   "victoire": 0.007,
+   "podium": 0.0426,
+   "points": 0.4522
+  },
+  {
+   "pilote": "LIN",
+   "grille": null,
+   "victoire": 0.0053,
+   "podium": 0.0334,
+   "points": 0.4218
+  },
+  {
+   "pilote": "HUL",
+   "grille": null,
+   "victoire": 0.0029,
+   "podium": 0.0234,
+   "points": 0.356
+  },
+  {
+   "pilote": "GAS",
+   "grille": null,
+   "victoire": 0.0023,
+   "podium": 0.0202,
+   "points": 0.3423
+  },
+  {
+   "pilote": "COL",
+   "grille": null,
+   "victoire": 0.0009,
+   "podium": 0.0128,
+   "points": 0.2749
+  },
+  {
+   "pilote": "BOR",
+   "grille": null,
+   "victoire": 0.0004,
+   "podium": 0.008,
+   "points": 0.2392
+  },
+  {
+   "pilote": "BEA",
+   "grille": null,
+   "victoire": 0.0004,
+   "podium": 0.0065,
+   "points": 0.1942
+  },
+  {
+   "pilote": "CAM",
+   "grille": null,
+   "victoire": 0.0002,
+   "podium": 0.0042,
+   "points": 0.1692
+  },
+  {
+   "pilote": "ALO",
+   "grille": null,
+   "victoire": 0.0002,
+   "podium": 0.0037,
+   "points": 0.1621
+  },
+  {
+   "pilote": "SAI",
+   "grille": null,
+   "victoire": 0.0002,
+   "podium": 0.0044,
+   "points": 0.1657
+  },
+  {
+   "pilote": "ALB",
+   "grille": null,
+   "victoire": 0.0001,
+   "podium": 0.0031,
+   "points": 0.1492
+  },
+  {
+   "pilote": "STR",
+   "grille": null,
+   "victoire": 0.0001,
+   "podium": 0.002,
+   "points": 0.1209
+  },
+  {
+   "pilote": "BOT",
+   "grille": null,
+   "victoire": 0.0,
+   "podium": 0.0009,
+   "points": 0.0625
+  },
+  {
+   "pilote": "PER",
+   "grille": null,
+   "victoire": 0.0,
+   "podium": 0.0008,
+   "points": 0.0672
+  }
+ ]
+}
