@@ -1,0 +1,38 @@
+# Effet du règlement 2026 : 2025 contre 2026, même circuit — fiche pré-enregistrée
+
+Écrite le 24/11/2026, **avant tout calcul**. Seule la structure a été regardée : liste des qualifs archivées (19 circuits ont des qualifs de Grand Prix en 2025 et en 2026), colonnes de `session_result`, `laps` et `car_data` (≈ 5 mesures/s : vitesse, accélérateur, frein, rapport, régime). Aucun temps ni aucune vitesse n'a été comparé. Tout changement après résultats passe par un amendement daté, en fin de fiche.
+
+## Question
+Sur un même circuit, qu'est-ce que le règlement 2026 (nouveaux moteurs à 50 % électrique, aéro active, fin du DRS, voitures plus petites, pneus plus étroits) a changé en qualif ?
+1. **Temps de la pole.**
+2. **Vitesse de pointe** au piège de vitesse.
+3. **Perte de vitesse à pleins gaz** : la voiture ralentit-elle en bout de ligne droite, pied au plancher, quand la batterie ne suit plus ?
+
+Plus un tableau descriptif des gommes Pirelli nommées par Grand Prix (C1–C6 en 2025, C1–C5 en 2026), recueilli sur le web, sans test.
+
+## Données
+- Archive OpenF1 figée (`data/openf1/`), **qualifs des Grands Prix** (pas les qualifs sprint) des circuits courus en 2025 et en 2026 : `session_result`, `laps`, `stints`, `car_data`.
+- Unité de groupe : le circuit (une paire 2025–2026 par circuit).
+
+## Exclusions (effectifs rapportés)
+1. **Qualif humide** : un relais INTERMEDIATE ou WET dans la séance, l'une ou l'autre année → circuit exclu.
+2. **Tracé modifié** : longueur du tour (intégrale de la vitesse sur le tour de pole) différente de plus de 1,5 % entre les deux années → circuit exclu.
+3. Tour d'un pilote introuvable dans la télémétrie (voir M3) → ce pilote est ignoré pour M3 ; métrique M3 du circuit calculée s'il reste au moins 5 pilotes.
+
+## Mesures (par circuit et par année)
+- **M1, temps de la pole** : meilleur temps de la séance, toutes phases (Q1, Q2, Q3), lu dans `session_result.duration`. Écart en % : 100 × (t2026 / t2025 − 1).
+- **M2, vitesse de pointe** : pour chacun des 10 premiers du classement, sa vitesse maximale au piège (`laps.st_speed`) sur la séance ; médiane de ces 10 valeurs. Écart en km/h.
+- **M3, perte à pleins gaz** : pour chacun des 10 premiers, télémétrie de son meilleur tour (le tour de `laps` dont la durée égale à 0,005 s près son meilleur temps officiel ; fenêtre `date_start` → `date_start + lap_duration`). Sur les paires de mesures consécutives où l'accélérateur est ≥ 98 % et le frein à 0 dans les deux mesures, somme des baisses de vitesse (km/h). Médiane sur les pilotes. Écart en km/h par tour.
+
+## Règle de lecture
+- Pour chaque mesure : écart moyen sur les circuits (chaque circuit pèse autant), IC par bootstrap de 10 000 tirages des circuits. Trois mesures : **IC à 98,3 % (Bonferroni)**.
+- **« Le règlement 2026 a changé la mesure » seulement si l'IC exclut 0** ; sinon « pas de différence détectée ».
+- C'est une comparaison avant/après, pas une expérience : tout ce qui change entre deux années sur un circuit (météo sèche mais différente, asphalte refait, évolution des voitures au fil de la saison) y entre aussi. On parle d'écart 2026 − 2025, pas d'effet causal démontré.
+
+## Rapporté pour décrire
+- Tableau par circuit des trois mesures et des écarts ; figures.
+- M3 en 2025 seul : niveau de référence (les baisses de vitesse à pleins gaz y existent déjà un peu : passages de rapports, montées, bruit de mesure au km/h près).
+- Gommes Pirelli 2025 et 2026 par Grand Prix, et pour les circuits de la question Q2 de `analyses/degradation-pneus/`, si la gomme dure a changé de numéro C (en gardant en tête que la gamme 2026 est nouvelle : même numéro ne veut pas dire même pneu).
+
+## Amendements
+(aucun)
