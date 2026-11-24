@@ -40,8 +40,8 @@ Suivi : ces tableaux, la [page de suivi](https://claude.ai/artifact/PuijZvtwZo7k
 ### Statistiques
 | Sujet | Où | Statut |
 |---|---|---|
-| Dégradation des pneus par gomme et âge (OpenF1 2023–2026, fiche pré-enregistrée + amendement A1) | `analyses/degradation-pneus/` | Fait (23/11/2026), relu. Par tour d'âge : tendre 0,066 s, médium 0,059 s, dur 0,050 s ; en 2026 les trois ≈ 0,05 s. Dur 2026 contre 2025 : +0,017 s/tour selon la règle, signal fragile ; rien de détecté pour tendre et médium |
-| Effet du règlement 2026 : 2025 contre 2026 par circuit | — | **Prochaine étape** (vérifier d'abord les nominations Pirelli C1–C5 par circuit) |
+| Dégradation des pneus par gomme et âge (OpenF1 2023–2026, fiche pré-enregistrée + amendement A1) | `analyses/degradation-pneus/` | Fait (23/11/2026), relu. Par tour d'âge : tendre 0,066 s, médium 0,059 s, dur 0,050 s ; en 2026 les trois ≈ 0,05 s. Dur 2026 contre 2025 : +0,017 s/tour selon la règle, signal fragile, qui tombe à +0,010 [−0,002 ; +0,023] sur les circuits où la dure garde son numéro Pirelli ; rien de détecté pour tendre et médium |
+| Effet du règlement 2026 : qualifs 2025 contre 2026, même circuit (fiche pré-enregistrée + deux amendements) | `analyses/reglement-2026/` | Fait (24/11/2026), relu. Pole +2,9 % plus lente (14 circuits sur 14) ; vitesse au piège sans différence robuste ; vitesse perdue pied au plancher +47 km/h par tour (Spa +148, rien à Monaco). Gommes Pirelli 2025–2026 recueillies : le dur « plus dégradant » de 2026 tient surtout à Austin (C1 → C2) |
 | Dépassements : mode Overtake contre DRS | — | Idée |
 | Temps perdu aux stands par circuit | — | Idée |
 

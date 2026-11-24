@@ -1,0 +1,7 @@
+mesure,circuits,ecart_moyen,ic983_bas,ic983_haut,lecture
+M1 pole (%),16,2.9124476450029704,2.3005937770135088,3.5122037181682155,changé en 2026
+M2 vitesse de pointe (km/h),16,-7.5625,-14.625,-0.3851562499999659,changé en 2026
+M3 perte à pleins gaz (km/h/tour),15,46.2,25.2,71.55583333333337,changé en 2026
+M3 en 2025 seul (référence),16,7.90625,,,descriptif
+M3 avant Miami (descriptif),2,62.0,,,melbourne shanghai
+M3 depuis Miami (descriptif),13,43.76923076923077,,,austin catalunya hungaroring mexico-city miami monte-carlo montreal monza silverstone singapore spa-francorchamps spielberg zandvoort

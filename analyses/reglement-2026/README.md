@@ -34,6 +34,26 @@ Plus un tableau descriptif des gommes Pirelli nommées par Grand Prix (C1–C6 e
 - M3 en 2025 seul : niveau de référence (les baisses de vitesse à pleins gaz y existent déjà un peu : passages de rapports, montées, bruit de mesure au km/h près).
 - Gommes Pirelli 2025 et 2026 par Grand Prix, et pour les circuits de la question Q2 de `analyses/degradation-pneus/`, si la gomme dure a changé de numéro C (en gardant en tête que la gamme 2026 est nouvelle : même numéro ne veut pas dire même pneu).
 
+## Verdict (24/11/2026, relu par `relecteur-methodo` : réserves)
+Version principale (fiche + A1) : 14 circuits secs comparables ; exclus : Interlagos 2026 et Las Vegas 2025 (qualifs humides), Bakou (pas de tours en 2025), Monza et Suzuka (longueur du tour de pole hors tolérance, en fait faussée par une télémétrie figée en 2026). Version A2 : 16 circuits (15 pour M3). IC à 98,3 %, bootstrap des circuits. Figures : `results/fig_*.png` (version principale).
+
+| Mesure | Fiche + A1 (14 circuits) | A2 (16 / 15 circuits) | Lecture |
+|---|---|---|---|
+| M1, temps de la pole | +2,9 % [+2,3 ; +3,6] | +2,9 % [+2,3 ; +3,5] | **plus lent en 2026**, sur chacun des 14 circuits (de +1,2 % à Mexico à +4,6 % à Melbourne) |
+| M2, vitesse au piège | −6,4 km/h [−14,4 ; +1,6] | −7,6 km/h [−14,6 ; −0,4] | **pas de différence robuste** : la règle bascule avec A2, mais l'IC de Student contient 0 ; très variable selon le circuit (−32 à Melbourne, +20 au Hungaroring) |
+| M3, vitesse perdue pied au plancher | +47 km/h/tour [+26 ; +75] | +46 [+25 ; +72] | **nettement plus en 2026** ; 13 circuits sur 14 en hausse, rien à Monaco ni à Singapour, jusqu'à +148 à Spa |
+
+- **M3 en 2025** : 7 à 8 km/h par tour en moyenne (virages à fond, montées) ; Silverstone (44) et Spa (32) en avaient déjà.
+- **Ce que M3 ne dit pas** : pied au plancher ne veut plus dire pleine puissance en 2026. La vitesse perdue mélange la recharge de la batterie pied au plancher (« super clipping », un choix d'écurie), la baisse réglementaire de l'aide électrique à haute vitesse et la batterie vide ; « la batterie ne suit plus » reste une hypothèse. M3 est un minorant : la gestion d'énergie à mi-pédale et les levers de pied lui échappent.
+- **Sensibilité de M3** (relecture) : seuil d'accélérateur 95 à 100 % → +46 à +47 ; sans la condition de frein +50 ; au-dessus de 250 km/h seulement +45 ; sans Spa +40 [+22 ; +59].
+- **Avant et après Miami 2026** (règles d'énergie modifiées), descriptif : +62 km/h sur 2 circuits (Melbourne, Shanghai) contre +44 sur 13. Trop peu de circuits avant Miami pour conclure.
+- **Confondants** : écart avant/après, pas un effet isolé du règlement. M1 mêle le règlement (voitures et pneus plus petits) et l'immaturité de voitures de première année face aux voitures 2025 abouties ; le top 10 n'est pas le même d'une année à l'autre ; les 14 circuits partagent le même plateau, l'IC décrit la dispersion entre circuits pour cette paire de saisons.
+- **Télémétrie** : OpenF1 a des blocs de mesures figées, surtout en 2026 (18 tours écartés par A2, contre 3 en 2025). Ils sous-estiment M3 ; leur retrait (A2) ne change pas la lecture.
+
+**Gommes Pirelli** (`donnees/pirelli_nominations.csv`, recueilli sur le web le 24/11, source par ligne ; `src/pirelli.py`, `results/pirelli_2025_2026.csv`). Sur 21 circuits nommés les deux années, la dure garde le même numéro C 12 fois, passe à plus tendre 5 fois, à plus dur 4 fois ; la gamme 2026 est nouvelle (C1–C5, pneus plus étroits) et Pirelli ne donne pas d'équivalence avec 2025. Conséquence pour `analyses/degradation-pneus/` (Q2, dur) : le plus gros écart vient d'Austin, où la dure est passée du C1 au C2. Sur les 7 circuits où elle garde son numéro, l'écart de dégradation 2026 − 2025 tombe à +0,010 s/tour [−0,002 ; +0,023] (IC 95 %, descriptif) : compatible avec zéro.
+
+**Pistes ouvertes** : vérifier l'emplacement du piège de vitesse chaque année ; séparer M3 entre lignes droites et virages passés à fond (courbure tirée de `location`) ; M3 en course.
+
 ## Amendements
 **A1 — 24/11/2026, écrit avant tout calcul de mesure** (seul l'inventaire des données a tourné : tours retrouvés, séances humides).
 - **Données manquantes** : OpenF1 n'a aucun tour pour les qualifs de Bakou 2025 (`laps` vide). M2, M3 et la longueur du tour y sont incalculables. Sans longueur, le contrôle du tracé (exclusion 2) est impossible : **un circuit dont la longueur manque une année est exclu de toutes les mesures**, Bakou compris.

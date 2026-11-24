@@ -70,7 +70,9 @@ Chiffres de la version corrigée (`results/a1/`, 79 courses sèches, 193 γ) ; c
 
 **Limites.** Dégradation observée, gestion des pilotes comprise. Les relais longs, qui pèsent le plus, sont ceux des pilotes qui dégradent ou gèrent le mieux : γ est plutôt sous-estimé. Modèle linéaire : ni falaise ni non-linéarité. γ dépend directement de la tendance `β` (même ordre de grandeur) : toute erreur sur `β` passe dans γ. Précision d'un γ isolé : erreur type médiane 0,009 s/tour, jusqu'à 0,16 ; 3 γ non identifiés (un seul décalage tour − âge : Hungaroring 2023 tendre, Yas Marina 2025 tendre, Austin 2025 dur). Chaque course pèse autant, qu'elle ait 17 ou 500 tours.
 
-**Pistes ouvertes.** Table des nominations Pirelli par circuit 2025–2026 (et Q2 limitée aux circuits où la dure n'a pas changé de composé) ; test de spécification (tour², résidus selon l'âge) ; modèle non linéaire pour la falaise, utile à la stratégie et à la simulation.
+**Complément du 24/11/2026 (descriptif).** Nominations Pirelli recueillies dans `analyses/reglement-2026/` : à Austin, la dure est passée du C1 (2025) au C2 (2026), et c'est le plus gros écart de Q2 (+0,057). Sur les 7 circuits où la dure garde son numéro, l'écart tombe à +0,010 s/tour [−0,002 ; +0,023] : le « changement » du dur tient surtout à un pneu plus tendre à Austin.
+
+**Pistes ouvertes.** test de spécification (tour², résidus selon l'âge) ; modèle non linéaire pour la falaise, utile à la stratégie et à la simulation.
 
 ## Amendements
 **A1 — 23/11/2026, écrit après les résultats de la version de la fiche.** La relecture (`relecteur-methodo`) a montré deux défauts du filtre 4 dans le code et a relancé une version corrigée en mémoire, dont elle a donné les chiffres de Q2 : cet amendement n'est donc pas aveugle.
