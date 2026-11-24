@@ -147,3 +147,4 @@ Contrôle descriptif, non pré-enregistré (`glissant_descriptif.py`) : réajust
 1. Après les qualifs, et une fois les pénalités connues : `uv run python analyses/pred-grille/src/pronostic.py ecrire <race_id F1DB> <session_key des qualifs OpenF1> [ACR,…]`. ACR = pilotes annoncés au départ des stands. Qatar : `1171 11424` ; Abou Dabi : `1172` et la session des qualifs, à lire dans `f1.openf1("sessions", year=2026)`. Le fichier va dans `pronostics/` ; le committer avant le départ.
 2. Après la course : `f1.f1db(maj=True)`, puis `pronostic.py noter pronostics/<fichier>.csv`.
 3. Page de suivi : chaque étape écrit aussi `pronostics/<fichier>.page.json`. Le pousser dans la collection `pronostics` de la page (ArtifactData `set`, `file_path`, identifiant = nom du fichier sans extension), après l'écriture puis après la note.
+4. Qatar 2026 seulement : noter aussi le pronostic d'avant les qualifs, voir « Mode d'emploi » dans `analyses/pred-saison/README.md`.

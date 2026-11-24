@@ -7,7 +7,7 @@
  "modele": "S1",
  "courses": 273,
  "jusqu_au": "2026-11-22",
- "remarque": "Sans la grille : modèle S1, forme récente de l'écurie + place moyenne du pilote en qualif sur ses 5 dernières courses. Sur 2025–2026, moins précis que le pronostic d'après les qualifs (Brier +0,014) mais nettement meilleur que le hasard (−0,040). À comparer samedi avec le pronostic P2 d'après les qualifs. Relecture méthodologique en cours.",
+ "remarque": "Sans la grille : modèle S1, forme récente de l'écurie + place moyenne du pilote en qualif sur ses 5 dernières courses. Utile pour le podium et les points ; pour la victoire, il ne fait pas mieux qu'un tirage uniforme sur 2025–2026. Lire les victoires comme des ordres de grandeur (±5 points) : Antonelli ≈ 1 chance sur 4, Russell ≈ 1 sur 6. Committé le 23/11, avant les qualifs ; à comparer avec le pronostic d'après les qualifs, sans conclure sur une seule course.",
  "pilotes": [
   {
    "pilote": "ANT",

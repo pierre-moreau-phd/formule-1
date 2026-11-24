@@ -30,6 +30,12 @@ N_TIRAGES = 20_000
 BAREME = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
 DERNIERE, QATAR, ABOU_DABI = 1170, 1171, 1172  # race_id F1DB : Las Vegas, Qatar, Abou Dabi 2026
 TAUS = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2)  # amendement A1
+REMARQUE_QATAR = (
+    "Sans la grille : modèle S1, forme récente de l'écurie + place moyenne du pilote en qualif sur ses 5 dernières "
+    "courses. Utile pour le podium et les points ; pour la victoire, il ne fait pas mieux qu'un tirage uniforme sur "
+    "2025–2026. Lire les victoires comme des ordres de grandeur (±5 points) : Antonelli ≈ 1 chance sur 4, Russell ≈ 1 "
+    "sur 6. Committé le 23/11, avant les qualifs ; à comparer avec le pronostic d'après les qualifs, sans conclure sur "
+    "une seule course.")
 
 
 # --------------------------------------------------------------------------- données et modèles
@@ -196,6 +202,14 @@ def qatar():
     PRONOS.mkdir(exist_ok=True)
     fichier = PRONOS / "2026-11-29-qatar-avant-qualifs.csv"
     out.round(4).to_csv(fichier, index=False)
+    # Fiche de la collection `pronostics` de la page de suivi (ArtifactData set, file_path), sans grille.
+    doc = {"nom": "Qatar — avant les qualifs", "gp": "qatar", "date_course": "2026-11-29", "statut": "ecrit",
+           "ecrit_le": "2026-11-23", "modele": nom, "courses": int(app.race_id.nunique()), "jusqu_au": app.date.max(),
+           "remarque": REMARQUE_QATAR,
+           "pilotes": [{"pilote": r.pilote, "grille": None, "victoire": round(float(getattr(r, f"{nom}_p_victoire")), 4),
+                        "podium": round(float(getattr(r, f"{nom}_p_podium")), 4),
+                        "points": round(float(getattr(r, f"{nom}_p_points")), 4)} for r in out.round(4).itertuples()]}
+    fichier.with_suffix(".page.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1))
     print(f"Modèle {nom}, ajusté sur {app.race_id.nunique()} courses jusqu'au {app.date.max()}")
     vue = out[["pilote", "equipe"]].assign(**{
         "victoire %": (out[f"{nom}_p_victoire"] * 100).round(1), "podium %": (out[f"{nom}_p_podium"] * 100).round(0),
@@ -312,10 +326,21 @@ def noter(fichier: Path):
     y = x.arrivee.to_numpy()
     ev = {"victoire": y == 1, "podium": y <= 3, "points": y <= 10}
     b = {k: float(np.mean((x[f"{nom}_p_{k}"] - v) ** 2)) for k, v in ev.items()}
-    print({"modele": nom, "vainqueur": x.loc[y == 1, "pilote"].iat[0],
-           "rho_ordre": round(pg.rho(x[f"{nom}_rang_moyen"].rank().to_numpy(), y), 4),
-           "p_vainqueur": round(float(x.loc[y == 1, f"{nom}_p_victoire"].iat[0]), 4),
-           "brier3": round(float(np.mean(list(b.values()))), 4), **{k: round(v, 4) for k, v in b.items()}})
+    note = {"vainqueur": x.loc[y == 1, "pilote"].iat[0],
+            "p_vainqueur": round(float(x.loc[y == 1, f"{nom}_p_victoire"].iat[0]), 4),
+            "rho_modele": round(pg.rho(x[f"{nom}_rang_moyen"].rank().to_numpy(), y), 4),
+            "brier3": round(float(np.mean(list(b.values()))), 4)}
+    print({"modele": nom, **note, **{k: round(v, 4) for k, v in b.items()}})
+    # Arrivées et note ajoutées à la fiche de la page (pas de grille ni de témoin P1 : champs laissés vides).
+    page = fichier.with_suffix(".page.json")
+    if page.exists():
+        doc = json.loads(page.read_text())
+        arr = dict(zip(r.merge(ab, on="pilote").abbreviation, r.merge(ab, on="pilote").texte.fillna("")))
+        for pil in doc["pilotes"]:
+            pil["arrivee"] = arr.get(pil["pilote"]) or "non partant"
+        doc["note"] = {**note, "rho_grille": None, "brier3_temoin": None}
+        doc["statut"] = "note"
+        page.write_text(json.dumps(doc, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

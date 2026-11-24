@@ -38,6 +38,13 @@ Modèle retenu, ajusté sur toutes les courses jusqu'à Las Vegas 2026. Plateau 
 - **Simplification** : les formes ne bougent pas entre Qatar et Abou Dabi (pas de qualif simulée pour les recalculer), et les deux courses sont indépendantes sachant les forces. Les probabilités de fin de saison sont donc un peu trop resserrées si la forme réelle d'une écurie change.
 - Rapporté : probabilité de chaque place finale pour les pilotes et écuries encore en lutte (au moins 1 % d'une place différente de leur place actuelle), points moyens.
 
+## Mode d'emploi
+Depuis la racine du dépôt, `uv run python analyses/pred-saison/src/saison.py <action>` :
+- `selection`, `test` : déjà faits (décision dans `results/selection.json`), à ne pas relancer pour décider.
+- `qatar` : pronostic sans la grille → `pronostics/2026-11-29-qatar-avant-qualifs.csv` et `.page.json`. Committé le 23/11 ; à ne pas réécrire.
+- `saison` : fin de saison, version de la fiche ; `tau` puis `saison_a1` : amendement A1 (sans choc et choc calibré, `results/fin_saison_*_a1_*.csv`).
+- **Après la course du Qatar** : `f1.f1db(maj=True)`, puis `saison.py noter analyses/pred-saison/pronostics/2026-11-29-qatar-avant-qualifs.csv` (vainqueur, ρ, Brier). La commande ajoute arrivées et note au `.page.json`, à pousser dans la collection `pronostics` de la page de suivi (ArtifactData `set`, `file_path`, identifiant `2026-11-29-qatar-avant-qualifs`). Le comparer au pronostic P2 d'après les qualifs, sans conclure sur une course.
+
 ## Verdict (23/11/2026, relu par `relecteur-methodo` : réserves sur la lecture, aucun chiffre faux, aucune fuite)
 **Sélection.** S1 retenue : ΔBrier3 (S1 − S0) −0,005 [−0,007 ; −0,003] sur 68 courses (2022–2024).
 
