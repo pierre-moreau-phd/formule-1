@@ -35,4 +35,7 @@ Plus un tableau descriptif des gommes Pirelli nommées par Grand Prix (C1–C6 e
 - Gommes Pirelli 2025 et 2026 par Grand Prix, et pour les circuits de la question Q2 de `analyses/degradation-pneus/`, si la gomme dure a changé de numéro C (en gardant en tête que la gamme 2026 est nouvelle : même numéro ne veut pas dire même pneu).
 
 ## Amendements
-(aucun)
+**A1 — 24/11/2026, écrit avant tout calcul de mesure** (seul l'inventaire des données a tourné : tours retrouvés, séances humides).
+- **Données manquantes** : OpenF1 n'a aucun tour pour les qualifs de Bakou 2025 (`laps` vide). M2, M3 et la longueur du tour y sont incalculables. Sans longueur, le contrôle du tracé (exclusion 2) est impossible : **un circuit dont la longueur manque une année est exclu de toutes les mesures**, Bakou compris.
+- **Classement** : une position non numérique dans `session_result` (« RT » à Singapour 2026) vaut « non classé ».
+- Inventaire constaté : 19 circuits communs ; humides : Interlagos 2026, Las Vegas 2025 ; les 10 meilleurs tours sont retrouvés dans la télémétrie partout ailleurs. Il resterait donc 16 circuits, sous réserve du contrôle du tracé.
