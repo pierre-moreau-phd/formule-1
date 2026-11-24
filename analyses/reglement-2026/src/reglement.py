@@ -124,8 +124,9 @@ def main():
     e = pd.DataFrame(index=w.index)
     e["humide"] = w["humide"][2025] | w["humide"][2026]
     e["ecart_longueur_pct"] = 100 * (w["longueur_m"][2026] / w["longueur_m"][2025] - 1)
-    e["trace_modifie"] = e["ecart_longueur_pct"].abs() > TOL_LONGUEUR
-    e["garde"] = ~e["humide"] & ~e["trace_modifie"].fillna(True)
+    # Amendement A1 : longueur manquante une année = tracé invérifiable = circuit exclu.
+    e["trace_modifie"] = (e["ecart_longueur_pct"].abs() > TOL_LONGUEUR) | e["ecart_longueur_pct"].isna()
+    e["garde"] = ~e["humide"] & ~e["trace_modifie"]
     e["d_m1_pct"] = 100 * (w["m1_pole_s"][2026] / w["m1_pole_s"][2025] - 1)
     e["d_m2_kmh"] = w["m2_vitesse_kmh"][2026] - w["m2_vitesse_kmh"][2025]
     e["d_m3_kmh"] = w["m3_perte_kmh"][2026] - w["m3_perte_kmh"][2025]
