@@ -61,7 +61,7 @@ Suivi : ces tableaux, la [page de suivi](https://claude.ai/artifact/PuijZvtwZo7k
 | Phase | Sortie | Statut |
 |---|---|---|
 | 0. Remettre au propre | Dépôt dédié, contrôles verts, physique v2 figée (tag `v2`) | Fait (25/11/2026) |
-| 1. Premier roulage | Trois séries de 5 tours et cinq notes de Pierre | **Prochaine étape** (Pierre) |
+| 1. Premier roulage | Notes de Pierre au volant (G29), essai du retour de force | Clavier fait 25/11 (5/5/5 avec aides) ; volant prêt, **à tester chez Pierre** |
 | 2. Physique v3 : une seule voiture | Tour valide du pilote automatique à ± 1,5 % de la pole ; test scellé ouvert une fois | À faire |
 | 3. Course et stratégie | Trois gommes, usure calée sur `analyses/degradation-pneus/`, arrêts aux stands | À faire |
 | 4. Nouveaux circuits | Chaîne OpenF1 → circuit jouable, d'abord Suzuka, Miami, Monza et Singapour | À faire |
