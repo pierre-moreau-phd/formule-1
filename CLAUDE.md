@@ -18,6 +18,7 @@ Contexte pour Claude. Lire `README.md` (sources, utilisation, projets) avant de 
 
 ## Organisation
 - `essais/NN-sujet.ipynb` pour les tests ; `analyses/<sujet>/` pour une analyse aboutie, avec ses conclusions.
+- Le jeu (Tour Fantôme) a son propre dépôt, `~/Projets/simu-f1`, qui lit l'archive `data/openf1/` d'ici : ne pas la déplacer. Son tableau de chantier reste dans le README d'ici.
 - Ajouter chaque nouveau projet au tableau de son chantier (socle, statistiques, prédictions, jeu), dans « Projets » du `README.md`.
 - Le suivi vit à trois endroits, à tenir ensemble : le README ; la page de suivi https://claude.ai/artifact/PuijZvtwZo7kjZPRcAbrgh, dont les données (collections `taches`, `decisions`, `gp`, `journal`, `pronostics`, et le document `meta/pred` qui résume le modèle) se modifient avec l'outil ArtifactData, sans republier la page ; la page Notion « Formule 1 » (https://app.notion.com/p/408bd46694ae812c8a0adf21d5e1dcba). Après chaque avancée (analyse finie, étape du jeu, décision, archive relancée), mettre les trois à jour et ajouter une ligne au journal.
 

@@ -56,17 +56,12 @@ Suivi : ces tableaux, la [page de suivi](https://claude.ai/artifact/PuijZvtwZo7k
 | Simulation de course Monte Carlo | — | Idée |
 
 ### Jeu de simulation
-Jeu original (pas un clone de F1 25), sur COTA d'abord, dans un dépôt dédié à créer (`~/Projets/simu-f1`). Cadrage : `~/reports/Cadrage simulation F1 2026.md` (Godot .NET + noyau C# à 1 kHz, 7 étapes, 9 décisions).
+[Tour Fantôme](https://claude.ai/artifact/D5S72rfiT4s2uKi2MocqPh), jeu navigateur sur Austin 2026, contre les vrais tours des qualifications et dans la course rejouée. Code, état et feuille de route : dépôt dédié `~/Projets/simu-f1` (privé, compte GitHub perso), section « Reprendre » de son README et `PLAN.md`. Né le 01/11/2026 comme essai de Claude sur la branche locale `essai/jeu-test`, gardée ici pour les empreintes de commits que citent ses comptes rendus. Devenu la base du jeu le 25/11/2026 ; le cadrage Godot (`~/reports/Cadrage simulation F1 2026.md`) est mis de côté. Le jeu lit l'archive `data/openf1/` de ce dépôt.
 
-| Étape | Critère de sortie | Statut |
+| Phase | Sortie | Statut |
 |---|---|---|
-| Cadrage technique | Moteur, physique, circuit, données, risques | Fait (28/10/2026) |
-| 0. Simulation de tour en Python | Pole (1:34.035) et pointe (341,9 km/h) dans la tolérance fixée | À faire |
-| 1. COTA en maquette grise | 5,51 km, dénivelé ≈ 30 m, profil conforme à l'altitude d'OpenF1 | À faire |
-| 2. Voiture conduisible à la manette | Tours stables, départ arrêté, stands ; tests verts | À faire |
-| 3. Monoplace 2026 calibrée | Vitesses, freinages, pointes proches des médianes réelles | À faire |
-| 4. Réel contre simulé | Fantôme de pole synchronisé, course rejouée de bout en bout | À faire |
-| 5. Course et habillage | Course complète jouable, image stable | À faire |
-| 6. Volant (optionnel) | Retour de force à 360 Hz ou plus | Idée |
-
-Décision à prendre avant l'étape 0 : chiffrer le « réalisme » (tolérances sur le temps au tour, les vitesses aux pièges, les points de freinage). Les autres décisions ouvertes sont sur la page de suivi et dans Notion.
+| 0. Remettre au propre | Dépôt dédié, contrôles verts, physique v2 figée (tag `v2`) | Fait (25/11/2026) |
+| 1. Premier roulage | Trois séries de 5 tours et cinq notes de Pierre | **Prochaine étape** (Pierre) |
+| 2. Physique v3 : une seule voiture | Tour valide du pilote automatique à ± 1,5 % de la pole ; test scellé ouvert une fois | À faire |
+| 3. Course et stratégie | Trois gommes, usure calée sur `analyses/degradation-pneus/`, arrêts aux stands | À faire |
+| 4. Nouveaux circuits | Chaîne OpenF1 → circuit jouable, d'abord Suzuka, Miami, Monza et Singapour | À faire |
