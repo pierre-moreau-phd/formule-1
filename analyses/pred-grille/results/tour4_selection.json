@@ -1,0 +1,129 @@
+{
+  "courses": 24,
+  "decision": "P2",
+  "brier3_hasard": 0.142,
+  "coefficients": {
+    "P2": {
+      "log_grille": [
+        -1.0152,
+        -1.0311,
+        -0.7337,
+        -0.3438,
+        0.2259
+      ],
+      "forme_equipe": [
+        -1.7814,
+        -1.2409,
+        -1.2805,
+        -0.7329,
+        0.0202
+      ]
+    },
+    "T": {
+      "log_grille": [
+        -1.0155,
+        -1.0305,
+        -0.7339,
+        -0.3442,
+        0.2266
+      ],
+      "forme_equipe": [
+        -1.7821,
+        -1.2412,
+        -1.2801,
+        -0.7318,
+        0.0207
+      ],
+      "rythme": [
+        -0.0738,
+        -0.0738,
+        -0.0738,
+        -0.0738,
+        -0.0738
+      ],
+      "log_sprint": [
+        0.0366,
+        0.0366,
+        0.0366,
+        0.0366,
+        0.0366
+      ]
+    },
+    "T_r": {
+      "log_grille": [
+        -1.0149,
+        -1.0302,
+        -0.733,
+        -0.3434,
+        0.2276
+      ],
+      "forme_equipe": [
+        -1.7817,
+        -1.2414,
+        -1.2806,
+        -0.7318,
+        0.0205
+      ],
+      "rythme": [
+        -0.0699,
+        -0.0699,
+        -0.0699,
+        -0.0699,
+        -0.0699
+      ]
+    },
+    "T_s": {
+      "log_grille": [
+        -1.0154,
+        -1.0313,
+        -0.7341,
+        -0.3441,
+        0.2253
+      ],
+      "forme_equipe": [
+        -1.7815,
+        -1.2407,
+        -1.2802,
+        -0.7329,
+        0.0203
+      ],
+      "log_sprint": [
+        0.0167,
+        0.0167,
+        0.0167,
+        0.0167,
+        0.0167
+      ]
+    }
+  },
+  "couverture": [
+    {
+      "annee": 2023,
+      "courses": 22,
+      "courses_avec_rythme": 13,
+      "part_pilotes_avec_rythme": 0.459,
+      "week_ends_sprint": 6
+    },
+    {
+      "annee": 2024,
+      "courses": 24,
+      "courses_avec_rythme": 20,
+      "part_pilotes_avec_rythme": 0.622,
+      "week_ends_sprint": 6
+    },
+    {
+      "annee": 2025,
+      "courses": 24,
+      "courses_avec_rythme": 20,
+      "part_pilotes_avec_rythme": 0.687,
+      "week_ends_sprint": 6
+    },
+    {
+      "annee": 2026,
+      "courses": 22,
+      "courses_avec_rythme": 19,
+      "part_pilotes_avec_rythme": 0.596,
+      "week_ends_sprint": 6
+    }
+  ]
+}
