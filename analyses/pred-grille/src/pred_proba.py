@@ -57,8 +57,9 @@ def charger(a_venir: pd.DataFrame | None = None) -> pd.DataFrame:
 class PLParEtape:
     """Plackett–Luce où le coefficient dépend de la place attribuée (groupes d'étapes)."""
 
-    def __init__(self, cols, groupes, demi_vie=None):
-        self.cols, self.groupes, self.demi_vie = list(cols), groupes, demi_vie
+    def __init__(self, cols, groupes, demi_vie=None, communs=()):
+        # communs (tour 4) : variables à un seul coefficient, le même à toutes les étapes.
+        self.cols, self.groupes, self.demi_vie, self.communs = list(cols), groupes, demi_vie, tuple(communs)
 
     def _x(self, d):
         x = d.assign(log_grille=np.log(d.grille))[self.cols].astype(float).fillna(self.moy_)
@@ -72,6 +73,8 @@ class PLParEtape:
 
     def fit(self, d, saison_notee=None):
         x = d.assign(log_grille=np.log(d.grille))[self.cols].astype(float)
+        if x.isna().all().any():
+            raise ValueError(f"Variable jamais observée à l'ajustement : {x.columns[x.isna().all()].tolist()}")
         self.moy_, self.ect_ = x.mean(), x.std()
         d = d.sort_values(["race_id", "arrivee"])
         xs = self._x(d)
@@ -87,8 +90,17 @@ class PLParEtape:
             s = saison_notee or int(d.annee.max()) + 1
             poids = 0.5 ** ((s - d.annee.to_numpy()[debut]) / self.demi_vie)
 
+        ie = [i for i, c in enumerate(self.cols) if c not in self.communs]
+        ic = [i for i, c in enumerate(self.cols) if c in self.communs]
+
+        def theta_de(v):
+            th = np.zeros((G, F))
+            th[:, ie] = v[: G * len(ie)].reshape(G, len(ie))
+            th[:, ic] = v[G * len(ie):][None, :]
+            return th
+
         def nll(theta):
-            th = theta.reshape(G, F)
+            th = theta_de(theta)
             U = np.where(masque[None], np.einsum("cnf,gf->gcn", X, th), -np.inf)  # G × C × N
             L = np.logaddexp.accumulate(U[:, :, ::-1], axis=2)[:, :, ::-1]
             k = np.arange(N)
@@ -96,7 +108,7 @@ class PLParEtape:
                 terme = U[gk, :, k] - L[gk, :, k]  # N × C : étape k jugée avec les coefficients de son groupe
             return -np.sum(np.where(masque.T, terme, 0.0) * poids[None, :])
 
-        self.theta_ = minimize(nll, np.zeros(G * F), method="L-BFGS-B").x.reshape(G, F)
+        self.theta_ = theta_de(minimize(nll, np.zeros(G * len(ie) + len(ic)), method="L-BFGS-B").x)
         return self
 
     def utilites(self, c):
@@ -131,6 +143,12 @@ def variantes(noms=("R1", "P1", "P2")):
         "P2": lambda: PLParEtape(["log_grille", "forme_equipe"], GROUPES_PAR_ETAPE),
         "Q1": lambda: PLParEtape(["log_grille", "forme_equipe", "ecart_qualif"], GROUPES_PAR_ETAPE),
         "Q2": lambda: PLParEtape(["log_grille", "forme_equipe", "ecart_qualif"], GROUPES_PAR_ETAPE, demi_vie=3),
+        # Tour 4 (amendement 3) : rythme des essais libres et sprint, un coefficient commun chacun.
+        "T": lambda: PLParEtape(["log_grille", "forme_equipe", "rythme", "log_sprint"], GROUPES_PAR_ETAPE,
+                                communs=("rythme", "log_sprint")),
+        "T_r": lambda: PLParEtape(["log_grille", "forme_equipe", "rythme"], GROUPES_PAR_ETAPE, communs=("rythme",)),
+        "T_s": lambda: PLParEtape(["log_grille", "forme_equipe", "log_sprint"], GROUPES_PAR_ETAPE,
+                                  communs=("log_sprint",)),
     }
     return {k: toutes[k]() for k in noms}
 
