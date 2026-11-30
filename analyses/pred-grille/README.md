@@ -188,6 +188,16 @@ Disjonction vérifiée par assertion sur les identifiants de course.
 
 **Ordre des opérations** : fiche, puis code (`banc4.py`, `rythme.py`), committés avant tout run ; relecture de la fiche par Pierre ; run de sélection, commit ; contrôle 2025–2026 ; relecture par `relecteur-methodo` ; puis le premier pronostic double, Abou Dabi.
 
+## Amendement 4 — tour 4, avant le run : un rythme calculable (30/11/2026)
+Écrit après l'essai du code sur 2023, avant tout calcul de métrique et avant d'avoir construit les variables de 2024 et après. Déjà vu au moment de l'écrire : pour chaque séance d'essais de 2023, les tours gardés, les pilotes et les gommes ; seules 8 courses sur 22 avaient un rythme. Un ajustement d'essai de T sur 2021–2023 (pour vérifier le code ; aucune course de 2024 ni d'après) a donné un coefficient de −0,151 au rythme (le plus rapide est favorisé) et de +0,005 au sprint. Aucune métrique n'a été calculée.
+
+**Problème.** En essais, la plupart des pilotes ne font qu'un long relais. Dans un relais, l'âge du pneu et le numéro du tour avancent ensemble : l'usure (γ) et l'évolution du carburant et de la piste (β) ne se séparent pas, et le plan est de rang incomplet dans 14 séances sur 22. De même, quand chaque pilote ne roule que sur une gomme, l'écart entre gommes (δ) se confond avec l'écart entre pilotes.
+
+**Ce qui change** (variable rythme seulement ; tout le reste de l'amendement 3 tient) :
+- Le terme β·numéro du tour est retiré : temps = α_pilote + δ_gomme + γ_gomme·âge du pneu. γ devient la pente nette d'un relais (usure moins gain de carburant), ce qui suffit à comparer des relais entre eux.
+- Si le plan reste de rang incomplet : seule la gomme où le plus de pilotes ont un relais gardé est utilisée (temps = α_pilote + γ·âge), à égalité celle qui a le plus de tours ; les pilotes sans relais sur cette gomme sont manquants. Cette règle remplace « ôter la gomme qui a le moins de tours ».
+- Inchangé : au moins 3 pilotes par gomme, au moins 10 pilotes avec un rythme par séance, sinon manquant pour tous.
+
 ## Faire un pronostic
 1. Après les qualifs, et une fois les pénalités connues : `uv run python analyses/pred-grille/src/pronostic.py ecrire <race_id F1DB> <session_key des qualifs OpenF1> [ACR,…]`. ACR = pilotes annoncés au départ des stands. Qatar : `1171 11424` ; Abou Dabi : `1172` et la session des qualifs, à lire dans `f1.openf1("sessions", year=2026)`. Le fichier va dans `pronostics/` ; le committer avant le départ.
 2. Après la course : `f1.f1db(maj=True)`, puis `pronostic.py noter pronostics/<fichier>.csv`.
