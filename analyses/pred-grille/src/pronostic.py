@@ -14,6 +14,7 @@ import pandas as pd
 import f1commun as f1
 import pred_grille as pg
 import pred_proba as pp
+import rythme
 
 DOSSIER = Path(__file__).resolve().parents[1] / "pronostics"
 N_TIRAGES = 20_000
@@ -50,15 +51,41 @@ def grille_openf1(race_id: int, session_qualif: int, stands=()) -> pd.DataFrame:
     return g.assign(**course.iloc[0].to_dict(), numero=g.driver_number.astype(str))
 
 
+def variables_tour4(g: pd.DataFrame, session_qualif: int) -> pd.DataFrame:
+    """Rythme des essais (EL2 ; EL1 les week-ends sprint) et place au sprint, lus dans OpenF1 (amendement 3)."""
+    s = f1.openf1("sessions", session_key=session_qualif)
+    annee = int(s.year.iat[0])
+    m = f1.openf1("sessions", meeting_key=int(s.meeting_key.iat[0]))
+    sprint = "Sprint" in set(m.session_name)
+    ess = m[m.session_name == ("Practice 1" if sprint else "Practice 2")]
+    r = rythme.rythme_seance(rythme.tours_gardes(annee, int(ess.session_key.iat[0]))) if len(ess) else pd.Series(dtype=float)
+    num = pd.to_numeric(g.driver_number, errors="coerce")
+    out = g.assign(rythme=num.map(r).to_numpy(), log_sprint=np.nan)
+    if sprint:  # place au sprint ; non classés derrière, par tours parcourus (comme position_display_order)
+        sr = f1.openf1("session_result", session_key=int(m[m.session_name == "Sprint"].session_key.iat[0]))
+        place = sr.position.astype(float)
+        nc = place.isna()
+        place[nc] = place.notna().sum() + sr.loc[nc, "number_of_laps"].rank(ascending=False, method="first")
+        out["log_sprint"] = np.log(num.map(dict(zip(sr.driver_number, place)))).to_numpy()
+    print(f"Tour 4 : rythme pour {out.rythme.notna().sum()} pilotes"
+          f"{f', sprint pour {out.log_sprint.notna().sum()}' if sprint else ', pas de sprint'}")
+    return out
+
+
 def ecrire(race_id: int, session_qualif: int, stands=(), dossier: Path = DOSSIER, statut: str = "ecrit") -> Path:
-    g = grille_openf1(race_id, session_qualif, stands)
+    g = variables_tour4(grille_openf1(race_id, session_qualif, stands), session_qualif)
     d = pp.charger(a_venir=g.drop(columns=["name_acronym", "driver_number"]))
+    # Rythme et sprint des courses passées (2023 →), pour ajuster T ; ceux de la course à venir viennent de g.
+    v = rythme.variables(tuple(range(2023, int(g.annee.iat[0]) + 1)))
+    d = d.merge(v[["race_id", "pilote", "rythme", "log_sprint"]], on=["race_id", "pilote"], how="left", suffixes=("", "_v"))
+    for col in ("rythme", "log_sprint"):
+        d[col] = d[col].combine_first(d.pop(f"{col}_v"))
     app = d[(d.date < g.date.iat[0]) & d.arrivee.notna()]
     c = d[d.race_id == race_id].sort_values("grille")
     c = c.merge(g[["pilote", "name_acronym"]], on="pilote")
     out = c[["name_acronym", "equipe", "grille"]].rename(columns={"name_acronym": "pilote"})
-    for nom in ("P2", "P1"):
-        m = pp.variantes()[nom].fit(app)
+    for nom in ("P2", "P1", "T"):  # T : test prospectif du tour 4, noté à côté de P2 jusqu'à fin 2027
+        m = pp.variantes((nom,))[nom].fit(app)
         p = m.proba(c, N_TIRAGES, np.random.default_rng(race_id))
         for k in ("p_victoire", "p_podium", "p_points", "rang_moyen"):
             out[f"{nom}_{k}"] = p[k]
@@ -98,7 +125,7 @@ def noter(fichier: Path) -> pd.DataFrame:
     x = p.merge(r[["pilote_ab", "arrivee"]], left_on="pilote", right_on="pilote_ab")
     y = x.arrivee.to_numpy()
     lignes = []
-    for nom in ("P2", "P1"):
+    for nom in [n for n in ("P2", "P1", "T") if f"{n}_p_victoire" in p]:
         ev = {"victoire": y == 1, "podium": y <= 3, "points": y <= 10}
         b = {k: float(np.mean((x[f"{nom}_p_{k}"] - v) ** 2)) for k, v in ev.items()}
         lignes.append({"modele": nom, "rho_ordre": pg.rho(x[f"{nom}_rang_moyen"].rank().to_numpy(), y),
