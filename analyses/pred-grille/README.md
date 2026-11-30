@@ -198,6 +198,24 @@ Disjonction vérifiée par assertion sur les identifiants de course.
 - Si le plan reste de rang incomplet : seule la gomme où le plus de pilotes ont un relais gardé est utilisée (temps = α_pilote + γ·âge), à égalité celle qui a le plus de tours ; les pilotes sans relais sur cette gomme sont manquants. Cette règle remplace « ôter la gomme qui a le moins de tours ».
 - Inchangé : au moins 3 pilotes par gomme, au moins 10 pilotes avec un rythme par séance, sinon manquant pour tous.
 
+## Verdict — tour 4 (30/11/2026)
+Variables construites sur 2023–2026 (`banc4.py variables`) : un rythme pour 13 courses sur 22 en 2023, 20 sur 24 en 2024, 20 sur 24 en 2025, 19 sur 22 en 2026 (46 %, 62 %, 69 % et 60 % des pilotes) ; 6 sprints par saison. Sélection committée avant le contrôle (`banc4.py selection`, puis `banc4.py controle`).
+
+Sélection, 2024 (24 courses ; P2 et T ajustés sur 2014–2023) :
+- **T ÉCARTÉE.** Δ Brier3 (T − P2) −0,0002, IC à 95 % [−0,0007 ; +0,0003]. Le garde-fou tient (victoire −0,0004 [−0,0009 ; −0,0000]), mais la règle juge sur le Brier3. **P2 reste le modèle des pronostics.**
+- Plancher de bruit (P2, seule la graine change) : 0,0000 [−0,0001 ; +0,0002]. Tirage au hasard : 0,142, contre 0,082 pour P2.
+- Puissance : l'IC est bien plus étroit que prévu (demi-largeur 0,0005, contre 0,0045 annoncés), parce que T reste très proche de P2. Le banc exclut donc, sur 2024, un gain de plus de 0,0007, bien en dessous du seuil annoncé.
+- Coefficients (variables centrées réduites, ajustés sur 2014–2023) : rythme −0,074, dans le sens attendu (plus rapide en essais, mieux classé) ; sprint +0,037, sens contraire : à grille connue, le sprint n'ajoute rien.
+- T_r et T_s, rapportés : rythme seul −0,0001 [−0,0005 ; +0,0002] ; sprint seul 0,0000 [−0,0001 ; +0,0002].
+
+Contrôle 2025–2026 (46 courses, déjà consommé ; réajusté avant chaque saison) : il infirme même le petit gain de 2024.
+- T − P2 : +0,0006 [+0,0001 ; +0,0012], T est un peu moins bon. Surtout les week-ends sprint, où le rythme vient de l'EL1 : +0,0017 [+0,0002 ; +0,0035] sur 12 courses ; sans sprint, +0,0002 [−0,0002 ; +0,0006] sur 34. 2026 seule : +0,0010 [+0,0001 ; +0,0021].
+- Optimisme de sélection : −0,0002 en sélection, +0,0006 au contrôle.
+
+**Lecture.** La grille contient déjà ce que disent les essais libres. Le rythme mesuré en essais (charges d'essence inconnues, souvent un seul long relais par pilote, une seule séance les week-ends sprint) est trop bruité pour corriger la grille, et le sprint n'apporte rien une fois la grille du Grand Prix connue. Plus de données de ce type n'améliorent pas les pronostics.
+
+**Suite, prévue par l'amendement 3.** Le test prospectif continue : à partir d'Abou Dabi 2026, T est écrit à côté de P2 dans chaque pronostic, et la fin de la saison 2027 tranche pour 2028.
+
 ## Faire un pronostic
 1. Après les qualifs, et une fois les pénalités connues : `uv run python analyses/pred-grille/src/pronostic.py ecrire <race_id F1DB> <session_key des qualifs OpenF1> [ACR,…]`. ACR = pilotes annoncés au départ des stands. Qatar : `1171 11424` ; Abou Dabi : `1172` et la session des qualifs, à lire dans `f1.openf1("sessions", year=2026)`. Le fichier va dans `pronostics/` ; le committer avant le départ.
 2. Après la course : `f1.f1db(maj=True)`, puis `pronostic.py noter pronostics/<fichier>.csv`.
