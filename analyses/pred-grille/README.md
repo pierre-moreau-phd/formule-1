@@ -143,6 +143,51 @@ Contrôle descriptif, non pré-enregistré (`glissant_descriptif.py`) : réajust
 
 **Lecture.** Rien, dans la grille, la forme d'équipe ou l'écart en qualif, n'explique la conversion des poles de 2025–2026. Soit le règlement rend les dépassements plus durs, soit c'est une série (31 victoires sur 45, p ≈ 0,02 si la vraie part était de 53 %). Corriger ce point demande des données que le banc n'a pas encore vues : la saison 2027. Le tour ne recale pas le modèle sur 2025–2026, faute de pouvoir vérifier le résultat sur plus de deux courses. Pour le Qatar et Abou Dabi, il faut lire la chance donnée au poleman comme probablement sous-estimée.
 
+## Amendement 3 — tour 4 : le rythme connu avant la course (30/11/2026)
+Demande de Pierre (30/11) : améliorer le modèle avec plus de données. Écrit avant tout calcul du tour 4. Déjà vu au moment de l'écrire : tout ce que publient les tours 1 à 3 et `pred-saison`, et les deux pronostics du Qatar 2026, notés (P2 après les qualifs, écrit après la course : Brier3 0,055 ; S1 avant les qualifs : 0,064). Des essais libres, seule la structure a été regardée : nombre de séances archivées par saison (EL2 : 16 en 2023, 18 en 2024 ; 6 week-ends sprint par saison) et une séance (EL2 de Suzuka 2024 : pluie, 17 relais en intermédiaires sur 30). Des sprints, seul le nombre par saison (3, 3, puis 6 par an depuis 2023). Aucun rythme n'a été calculé ; aucun sprint n'a été rapproché d'un résultat de course.
+
+**Idée.** La grille dit qui va vite sur un tour. Elle ne dit pas qui va vite sur un relais de course. Deux mesures existent avant le départ : les longs relais des essais libres, et le résultat du sprint quand il y en a un.
+
+**Nouvelles variables** (calculées seulement avec des séances du même week-end, antérieures à la course : aucune fuite).
+- **Rythme des essais** (archive OpenF1, 2023 → ; jamais avant). Séance : EL2 ; EL1 les week-ends sprint (seule séance d'essais). Tours gardés : les filtres 2, 3, 5 et 6 de `degradation-pneus` (chrono et gomme sèche connus, hors tours de sortie et d'entrée des stands, ≤ 107 % de la médiane du pilote, relais d'au moins 5 tours gardés) ; filtre 4 réduit aux drapeaux rouges (pas de voiture de sécurité en essais) : les deux tours qui suivent un drapeau rouge sont ôtés. Les tours en intermédiaires ou pluie sont ignorés ; la séance n'est pas exclue pour autant. Ajustement par séance, régression de Huber : temps = α_pilote + δ_gomme + γ_gomme·âge du pneu + β·numéro du tour. Une gomme n'est estimée que si au moins 3 pilotes y ont un relais gardé. Si le plan est de rang incomplet, la gomme qui a le moins de tours est ôtée, puis la séance est laissée de côté si le rang reste incomplet. Rythme du pilote = 100 × (α_pilote − médiane des α) / médiane des tours gardés, en % (négatif = plus rapide). Pilote sans relais gardé : manquant. Séance où moins de 10 pilotes ont un rythme : manquant pour tous.
+- **Sprint** (F1DB, `SPRINT_RACE_RESULT`, 2021 →) : log de la place au classement du sprint (`position_display_order`, abandons compris). Week-end sans sprint : manquant.
+- **Valeur manquante** : remplacée par la moyenne d'ajustement, donc sans effet sur la prédiction. Le coefficient d'une nouvelle variable n'est appris que sur les courses où elle existe ; ceux de P2 continuent d'apprendre sur toutes les courses depuis 2014.
+- **Un seul coefficient par nouvelle variable**, commun à toutes les étapes (moins de paramètres, peu de courses pour les apprendre). La grille et la forme d'équipe gardent leurs coefficients par groupe d'étapes, comme dans P2.
+
+**Variantes.** P2, le modèle des pronostics, est la référence, ajustée dans le même code et sur les mêmes courses.
+| Nom | Ce qui change par rapport à P2 | Rôle |
+|---|---|---|
+| T « rythme connu » | + rythme des essais + sprint | jugée |
+| T_r | + rythme des essais seulement | rapportée |
+| T_s | + sprint seulement | rapportée |
+
+**Blocs.**
+| Bloc | Courses | Rôle |
+|---|---|---|
+| `D_opt` | 2014–2023 | ajustement (rythme : 2023 seulement ; sprint : 2021–2023) |
+| `D_sel` | 2024, 24 courses | décision |
+| contrôle | 2025–2026 jusqu'au Qatar | déjà consommé par les tours 2 et 3 : confirme ou infirme, ne décide rien. Réajusté avant chaque saison (2014–2024 → 2025 ; 2014–2025 → 2026) |
+| test gelé | Abou Dabi 2026, puis toute la saison 2027 | prospectif : pronostics écrits après les qualifs, avant la course |
+
+Disjonction vérifiée par assertion sur les identifiants de course.
+
+**Métrique primaire** : Brier des trois événements (victoire, podium, points), sur tous les partants, moyenné par course, celui qui note les pronostics. **Garde-fou** : le Δ moyen du Brier de la victoire ne doit pas être > 0. Probabilités : P(victoire) exacte ; P(podium) et P(points) par 20 000 tirages à graine fixe.
+
+**Règle de sélection** (Δ apparié par course T − P2, bootstrap de 10 000 tirages, IC à 95 %, sur `D_sel`) :
+- **T est RETENUE si la borne haute de l'IC du Δ Brier3 est < 0 et si le garde-fou tient.** Elle fait alors les pronostics à partir d'Abou Dabi, P2 restant noté à côté. **Sinon, P2 reste le modèle des pronostics.**
+- T_r et T_s sont rapportées, jamais retenues par ce tour.
+- On ne choisira pas après coup la métrique sur laquelle annoncer un gain.
+
+**Puissance, écrite avant.** Au tour 2, sur 68 courses, l'IC du Δ P1 − R1 avait une demi-largeur de 0,0027. Sur 24 courses, il faut s'attendre à environ 0,0045 : seul un gain d'au moins 0,005 environ peut se voir. Un verdict « écartée » voudra donc dire « pas de gain de cette taille », pas « aucun gain ».
+
+**Plancher de bruit** : P2 rejoué en ne changeant que la graine des tirages, Δ rapporté sur `D_sel`. Tout Δ T − P2 de cet ordre n'est pas un résultat. **Témoin non informatif** : Brier3 d'un tirage uniforme parmi les partants (f(1 − f) par événement, f = part des pilotes concernés), rapporté.
+
+**Test gelé, prospectif.** À partir d'Abou Dabi 2026, chaque pronostic écrit T et P2 côte à côte (P1 toujours en témoin). À la fin de la saison 2027, sur toutes ces courses : T fait les pronostics de 2028 si la borne haute de l'IC du Δ Brier3 (T − P2) est < 0, garde-fou compris ; sinon P2. **Ce verdict prospectif fait foi, quelle que soit l'issue de la sélection.** Entre-temps, les notes course par course sont descriptives.
+
+**Rapporté sans décider** : les trois Brier séparés ; le log-loss du vainqueur ; la P(victoire) moyenne du poleman contre la part réelle ; les coefficients des nouvelles variables ; le Δ sur les week-ends sprint et sans sprint séparément ; la couverture (pilotes et courses avec un rythme, par saison) ; l'optimisme de sélection (Δ sur `D_sel` contre Δ au contrôle).
+
+**Ordre des opérations** : fiche, puis code (`banc4.py`, `rythme.py`), committés avant tout run ; relecture de la fiche par Pierre ; run de sélection, commit ; contrôle 2025–2026 ; relecture par `relecteur-methodo` ; puis le premier pronostic double, Abou Dabi.
+
 ## Faire un pronostic
 1. Après les qualifs, et une fois les pénalités connues : `uv run python analyses/pred-grille/src/pronostic.py ecrire <race_id F1DB> <session_key des qualifs OpenF1> [ACR,…]`. ACR = pilotes annoncés au départ des stands. Qatar : `1171 11424` ; Abou Dabi : `1172` et la session des qualifs, à lire dans `f1.openf1("sessions", year=2026)`. Le fichier va dans `pronostics/` ; le committer avant le départ.
 2. Après la course : `f1.f1db(maj=True)`, puis `pronostic.py noter pronostics/<fichier>.csv`.
