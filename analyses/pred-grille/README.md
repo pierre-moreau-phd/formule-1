@@ -150,8 +150,8 @@ Demande de Pierre (30/11) : améliorer le modèle avec plus de données. Écrit 
 
 **Nouvelles variables** (calculées seulement avec des séances du même week-end, antérieures à la course : aucune fuite).
 - **Rythme des essais** (archive OpenF1, 2023 → ; jamais avant). Séance : EL2 ; EL1 les week-ends sprint (seule séance d'essais). Tours gardés : les filtres 2, 3, 5 et 6 de `degradation-pneus` (chrono et gomme sèche connus, hors tours de sortie et d'entrée des stands, ≤ 107 % de la médiane du pilote, relais d'au moins 5 tours gardés) ; filtre 4 réduit aux drapeaux rouges (pas de voiture de sécurité en essais) : les deux tours qui suivent un drapeau rouge sont ôtés. Les tours en intermédiaires ou pluie sont ignorés ; la séance n'est pas exclue pour autant. Ajustement par séance, régression de Huber : temps = α_pilote + δ_gomme + γ_gomme·âge du pneu + β·numéro du tour. Une gomme n'est estimée que si au moins 3 pilotes y ont un relais gardé. Si le plan est de rang incomplet, la gomme qui a le moins de tours est ôtée, puis la séance est laissée de côté si le rang reste incomplet. Rythme du pilote = 100 × (α_pilote − médiane des α) / médiane des tours gardés, en % (négatif = plus rapide). Pilote sans relais gardé : manquant. Séance où moins de 10 pilotes ont un rythme : manquant pour tous.
-- **Sprint** (F1DB, `SPRINT_RACE_RESULT`, 2021 →) : log de la place au classement du sprint (`position_display_order`, abandons compris). Week-end sans sprint : manquant.
-- **Valeur manquante** : remplacée par la moyenne d'ajustement, donc sans effet sur la prédiction. Le coefficient d'une nouvelle variable n'est appris que sur les courses où elle existe ; ceux de P2 continuent d'apprendre sur toutes les courses depuis 2014.
+- **Sprint** (F1DB, `SPRINT_RACE_RESULT`, 2021 →) : log de la place au classement du sprint (`position_display_order`, abandons compris). Week-end sans sprint : manquant. *(Erratum du 30/11, voir l'amendement 5 : le code ne prend les sprints qu'à partir de 2023.)*
+- **Valeur manquante** : remplacée par la moyenne d'ajustement, donc sans effet sur la prédiction. *(Corrigé le 30/11, voir l'amendement 5 : ce n'est vrai que si toute la course est manquante.)* Le coefficient d'une nouvelle variable n'est appris que sur les courses où elle existe ; ceux de P2 continuent d'apprendre sur toutes les courses depuis 2014.
 - **Un seul coefficient par nouvelle variable**, commun à toutes les étapes (moins de paramètres, peu de courses pour les apprendre). La grille et la forme d'équipe gardent leurs coefficients par groupe d'étapes, comme dans P2.
 
 **Variantes.** P2, le modèle des pronostics, est la référence, ajustée dans le même code et sur les mêmes courses.
@@ -164,7 +164,7 @@ Demande de Pierre (30/11) : améliorer le modèle avec plus de données. Écrit 
 **Blocs.**
 | Bloc | Courses | Rôle |
 |---|---|---|
-| `D_opt` | 2014–2023 | ajustement (rythme : 2023 seulement ; sprint : 2021–2023) |
+| `D_opt` | 2014–2023 | ajustement (rythme : 2023 seulement ; sprint : 2021–2023, en fait 2023 seulement, voir l'amendement 5) |
 | `D_sel` | 2024, 24 courses | décision |
 | contrôle | 2025–2026 jusqu'au Qatar | déjà consommé par les tours 2 et 3 : confirme ou infirme, ne décide rien. Réajusté avant chaque saison (2014–2024 → 2025 ; 2014–2025 → 2026) |
 | test gelé | Abou Dabi 2026, puis toute la saison 2027 | prospectif : pronostics écrits après les qualifs, avant la course |
@@ -198,21 +198,34 @@ Disjonction vérifiée par assertion sur les identifiants de course.
 - Si le plan reste de rang incomplet : seule la gomme où le plus de pilotes ont un relais gardé est utilisée (temps = α_pilote + γ·âge), à égalité celle qui a le plus de tours ; les pilotes sans relais sur cette gomme sont manquants. Cette règle remplace « ôter la gomme qui a le moins de tours ».
 - Inchangé : au moins 3 pilotes par gomme, au moins 10 pilotes avec un rythme par séance, sinon manquant pour tous.
 
+## Amendement 5 — erratum du tour 4 : le sprint et les manquants (30/11/2026)
+Écrit **après** la sélection et le contrôle, sur la relecture de `relecteur-methodo`. Il ne change pas le verdict du tour 4 ; il fixe ce que fait le test prospectif.
+
+**Le sprint n'est pris qu'à partir de 2023.** L'amendement 3 annonçait 2021 → ; le code (`rythme.py`) ne parcourt que les week-ends archivés d'OpenF1, donc 2023 →. Le coefficient du sprint retenu à la sélection repose sur les 6 sprints de 2023. Cette définition est **gardée** pour le test prospectif, pour une raison de structure : en 2021–2022, le sprint fixait la grille du Grand Prix (Spearman médian entre la place au sprint et la grille : 0,97 en 2021, 0,96 en 2022, contre 0,68 depuis 2023) ; il n'y apportait rien de plus que la grille. Contrôle de sensibilité, descriptif et après coup : avec 2021–2022 ajoutés, T − P2 en 2024 vaut −0,0002 [−0,0013 ; +0,0009], le coefficient du sprint passe à +0,18 ; la décision ne change pas.
+
+**Les manquants ne sont pas sans effet.** Remplacer un manquant par la moyenne n'est neutre que si toute la course est manquante. Dans une course partiellement couverte, un pilote sans rythme est placé au rythme moyen, ce qui déplace les probabilités relatives ; et les manquants ne sont sans doute pas dus au hasard (le repli sur une seule gomme écarte les pilotes qui roulaient sur une autre). L'effet est faible vu la taille du coefficient ; la règle reste appliquée telle quelle.
+
+**Test prospectif.** Pour une course à venir, `pronostic.py` lit la place au sprint dans OpenF1, les non-classés étant rangés par tours parcourus ; l'ajustement utilise `position_display_order` de F1DB. À comparer au premier week-end sprint de 2027.
+
 ## Verdict — tour 4 (30/11/2026)
 Variables construites sur 2023–2026 (`banc4.py variables`) : un rythme pour 13 courses sur 22 en 2023, 20 sur 24 en 2024, 20 sur 24 en 2025, 19 sur 22 en 2026 (46 %, 62 %, 69 % et 60 % des pilotes) ; 6 sprints par saison. Sélection committée avant le contrôle (`banc4.py selection`, puis `banc4.py controle`).
 
 Sélection, 2024 (24 courses ; P2 et T ajustés sur 2014–2023) :
 - **T ÉCARTÉE.** Δ Brier3 (T − P2) −0,0002, IC à 95 % [−0,0007 ; +0,0003]. Le garde-fou tient (victoire −0,0004 [−0,0009 ; −0,0000]), mais la règle juge sur le Brier3. **P2 reste le modèle des pronostics.**
 - Plancher de bruit (P2, seule la graine change) : 0,0000 [−0,0001 ; +0,0002]. Tirage au hasard : 0,142, contre 0,082 pour P2.
-- Puissance : l'IC est bien plus étroit que prévu (demi-largeur 0,0005, contre 0,0045 annoncés), parce que T reste très proche de P2. Le banc exclut donc, sur 2024, un gain de plus de 0,0007, bien en dessous du seuil annoncé.
+- Largeur de l'IC : demi-largeur 0,0005, contre 0,0045 annoncés. Le banc n'est pas plus puissant que prévu : T s'écarte à peine de P2 (coefficient du rythme −0,074, contre environ −1 pour la grille), et le bootstrap tient les coefficients fixés. La borne de 0,0007 vaut pour ce T-là sur ces 24 courses, pas pour ce que vaudrait le rythme des essais en général.
+- Poleman, P(victoire) moyenne : P2 0,542, T 0,537, pour une part réelle de 0,458 en 2024.
 - Coefficients (variables centrées réduites, ajustés sur 2014–2023) : rythme −0,074, dans le sens attendu (plus rapide en essais, mieux classé) ; sprint +0,037, sens contraire : à grille connue, le sprint n'ajoute rien.
 - T_r et T_s, rapportés : rythme seul −0,0001 [−0,0005 ; +0,0002] ; sprint seul 0,0000 [−0,0001 ; +0,0002].
 
-Contrôle 2025–2026 (46 courses, déjà consommé ; réajusté avant chaque saison) : il infirme même le petit gain de 2024.
-- T − P2 : +0,0006 [+0,0001 ; +0,0012], T est un peu moins bon. Surtout les week-ends sprint, où le rythme vient de l'EL1 : +0,0017 [+0,0002 ; +0,0035] sur 12 courses ; sans sprint, +0,0002 [−0,0002 ; +0,0006] sur 34. 2026 seule : +0,0010 [+0,0001 ; +0,0021].
+Contrôle 2025–2026 (46 courses, déjà consommé ; réajusté avant chaque saison) : il va dans l'autre sens (le −0,0002 de 2024 était dans le bruit).
+- T − P2 : +0,0006 [+0,0001 ; +0,0012], T est un peu moins bon. Surtout les week-ends sprint, où le rythme vient de l'EL1 : +0,0017 [+0,0002 ; +0,0035] sur 12 courses ; sans sprint, +0,0002 [−0,0002 ; +0,0006] sur 34. 2026 seule : +0,0010 [+0,0001 ; +0,0021]. La décomposition désigne le rythme plutôt que le sprint (T_r +0,0016 [+0,0003 ; +0,0035], T_s +0,0002 [−0,0001 ; +0,0004] les week-ends sprint), mais 12 courses ne suffisent pas à l'établir : hypothèse.
+- Coefficients réajustés : rythme −0,044 (2014–2024 comme 2014–2025), plus faible encore qu'à la sélection ; sprint +0,032 puis −0,002.
 - Optimisme de sélection : −0,0002 en sélection, +0,0006 au contrôle.
 
-**Lecture.** La grille contient déjà ce que disent les essais libres. Le rythme mesuré en essais (charges d'essence inconnues, souvent un seul long relais par pilote, une seule séance les week-ends sprint) est trop bruité pour corriger la grille, et le sprint n'apporte rien une fois la grille du Grand Prix connue. Plus de données de ce type n'améliorent pas les pronostics.
+**Lecture.** Ce rythme des essais, tel que mesuré ici, n'améliore pas P2 en 2024 et le dégrade un peu en 2025–2026, surtout quand il vient de l'EL1. Le banc ne sépare pas trois explications : une information déjà contenue dans la grille (le rythme est corrélé à la grille, Spearman médian 0,47 par course, et à l'arrivée, 0,37), une mesure trop bruitée (charges d'essence inconnues, 46 à 69 % des pilotes couverts, souvent une seule gomme), ou un coefficient mal estimé (appris sur 13 courses de 2023 à la sélection). Il ne dit pas si un rythme mieux mesuré aiderait. Le sprint n'apporte rien une fois la grille du Grand Prix connue.
+
+Relu par `relecteur-methodo` (« réserves ») : décision reproduite à l'identique, chiffres exacts ; écart non déclaré sur le sprint (amendement 5), lecture et phrase sur la puissance corrigées ci-dessus. Les règles ont été validées par Pierre le 30/11, dans la conversation, avant le run de sélection.
 
 **Suite, prévue par l'amendement 3.** Le test prospectif continue : à partir d'Abou Dabi 2026, T est écrit à côté de P2 dans chaque pronostic, et la fin de la saison 2027 tranche pour 2028.
 
