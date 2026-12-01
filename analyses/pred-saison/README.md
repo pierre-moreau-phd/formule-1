@@ -52,6 +52,8 @@ Depuis la racine du dépôt, `uv run python analyses/pred-saison/src/saison.py <
 
 **Qatar, avant les qualifs** (`pronostics/2026-11-29-qatar-avant-qualifs.csv`, committé le 23/11). Ordres de grandeur, à ±5 points : Antonelli ≈ 1 chance sur 4 de gagner, Russell ≈ 1 sur 6, Norris, Verstappen, Hadjar et Leclerc ≈ 1 sur 9 chacun. Aucune probabilité ne dépasse 25 %, la zone où S1 est bien calibré. La comparaison avec P2 samedi n'apprendra rien sur une seule course : à cumuler avec Abou Dabi puis 2027.
 
+**Qatar, noté le 30/11.** Antonelli gagne (parti 2e), à qui S1 donnait 25 %. S1 : Brier3 0,064, ρ 0,85. P2 d'après les qualifs, écrit après la course sans rien de la course (rétrospectif) : Brier3 0,055, Antonelli à 18 %, Russell en pole à 50 % finit 2e. La grille aide pour le podium (0,045 contre 0,082), pas pour la victoire ici (0,043 contre 0,030). Une seule course : rien à conclure.
+
 **Fin de saison** (20 000 saisons ; fourchette entre la version sans choc et le choc d'écurie τ = 0,8 de l'amendement A1). Antonelli et Mercedes sont champions arithmétiquement.
 | Lutte | Probabilités |
 |---|---|

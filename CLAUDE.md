@@ -31,7 +31,7 @@ Contexte pour Claude. Lire `README.md` (sources, utilisation, projets) avant de 
 - Expliciter les filtres (premier tour, tours aux stands, neutralisations) et la taille des échantillons.
 - Modèles prédictifs : découpage temporel (par course ou saison), jamais aléatoire ; donner des intervalles de confiance. Faire relire une analyse aboutie par l'agent `relecteur-methodo`.
 - Bancs pré-enregistrés : règles écrites et committées avant tout calcul, code committé avant le test, amendements datés (modèle : `analyses/pred-grille/README.md`).
-- Pronostics : `analyses/pred-grille/src/pronostic.py` après les qualifs, committé avant la course, noté après ; pousser le `.page.json` dans la collection `pronostics` de la page de suivi (mode d'emploi dans `analyses/pred-grille/README.md`). Le Qatar 2026 a aussi un pronostic d'avant les qualifs (`analyses/pred-saison/src/saison.py`, même cycle : `noter` après la course, puis pousser son `.page.json`).
+- Pronostics : `analyses/pred-grille/src/pronostic.py` après les qualifs, committé avant la course, noté après ; pousser le `.page.json` dans la collection `pronostics` de la page de suivi (mode d'emploi dans `analyses/pred-grille/README.md`). Chaque pronostic écrit aussi T, test prospectif du tour 4 (rythme des essais libres et sprint), noté à côté de P2 jusqu'à la fin de 2027 ; ne pas l'afficher comme le modèle des pronostics. Le Qatar 2026 a aussi un pronostic d'avant les qualifs (`analyses/pred-saison/`, noté le 30/11).
 - Fin de saison 2026 (`saison.py saison_a1`) : probabilités annoncées en fourchette entre la version sans choc et le choc d'écurie calibré ; ne pas afficher une probabilité de la version sans choc comme un chiffre ferme.
 
 ## Git

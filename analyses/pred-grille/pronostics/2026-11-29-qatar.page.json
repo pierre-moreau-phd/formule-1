@@ -1,0 +1,197 @@
+{
+ "nom": "Qatar",
+ "gp": "qatar",
+ "date_course": "2026-11-29",
+ "statut": "note",
+ "ecrit_le": "2026-11-30",
+ "modele": "P2",
+ "courses": 273,
+ "jusqu_au": "2026-11-22",
+ "pilotes": [
+  {
+   "pilote": "RUS",
+   "grille": 1,
+   "victoire": 0.499,
+   "podium": 0.8605,
+   "points": 0.9946,
+   "arrivee": "2"
+  },
+  {
+   "pilote": "ANT",
+   "grille": 2,
+   "victoire": 0.1811,
+   "podium": 0.5786,
+   "points": 0.9597,
+   "arrivee": "1"
+  },
+  {
+   "pilote": "NOR",
+   "grille": 3,
+   "victoire": 0.1036,
+   "podium": 0.4107,
+   "points": 0.9224,
+   "arrivee": "5"
+  },
+  {
+   "pilote": "PIA",
+   "grille": 4,
+   "victoire": 0.0681,
+   "podium": 0.3026,
+   "points": 0.8802,
+   "arrivee": "3"
+  },
+  {
+   "pilote": "HAD",
+   "grille": 5,
+   "victoire": 0.0491,
+   "podium": 0.2442,
+   "points": 0.8475,
+   "arrivee": "8"
+  },
+  {
+   "pilote": "VER",
+   "grille": 6,
+   "victoire": 0.0376,
+   "podium": 0.2014,
+   "points": 0.8115,
+   "arrivee": "4"
+  },
+  {
+   "pilote": "LEC",
+   "grille": 7,
+   "victoire": 0.0271,
+   "podium": 0.1552,
+   "points": 0.7685,
+   "arrivee": "7"
+  },
+  {
+   "pilote": "HAM",
+   "grille": 9,
+   "victoire": 0.0188,
+   "podium": 0.1114,
+   "points": 0.6987,
+   "arrivee": "6"
+  },
+  {
+   "pilote": "LIN",
+   "grille": 8,
+   "victoire": 0.0041,
+   "podium": 0.03,
+   "points": 0.4197,
+   "arrivee": "DNF"
+  },
+  {
+   "pilote": "LAW",
+   "grille": 10,
+   "victoire": 0.003,
+   "podium": 0.0244,
+   "points": 0.3828,
+   "arrivee": "9"
+  },
+  {
+   "pilote": "GAS",
+   "grille": 12,
+   "victoire": 0.0017,
+   "podium": 0.0144,
+   "points": 0.3072,
+   "arrivee": "14"
+  },
+  {
+   "pilote": "BOR",
+   "grille": 13,
+   "victoire": 0.0015,
+   "podium": 0.0134,
+   "points": 0.2915,
+   "arrivee": "10"
+  },
+  {
+   "pilote": "HUL",
+   "grille": 15,
+   "victoire": 0.0013,
+   "podium": 0.0117,
+   "points": 0.2761,
+   "arrivee": "12"
+  },
+  {
+   "pilote": "COL",
+   "grille": 14,
+   "victoire": 0.0013,
+   "podium": 0.0123,
+   "points": 0.2814,
+   "arrivee": "13"
+  },
+  {
+   "pilote": "BEA",
+   "grille": 11,
+   "victoire": 0.0008,
+   "podium": 0.0073,
+   "points": 0.2106,
+   "arrivee": "11"
+  },
+  {
+   "pilote": "CAM",
+   "grille": 18,
+   "victoire": 0.0004,
+   "podium": 0.0049,
+   "points": 0.1648,
+   "arrivee": "16"
+  },
+  {
+   "pilote": "ALB",
+   "grille": 17,
+   "victoire": 0.0004,
+   "podium": 0.004,
+   "points": 0.163,
+   "arrivee": "17"
+  },
+  {
+   "pilote": "STR",
+   "grille": 20,
+   "victoire": 0.0003,
+   "podium": 0.0026,
+   "points": 0.1472,
+   "arrivee": "DNF"
+  },
+  {
+   "pilote": "SAI",
+   "grille": 16,
+   "victoire": 0.0004,
+   "podium": 0.004,
+   "points": 0.1649,
+   "arrivee": "15"
+  },
+  {
+   "pilote": "ALO",
+   "grille": 19,
+   "victoire": 0.0003,
+   "podium": 0.0042,
+   "points": 0.1469,
+   "arrivee": "DNF"
+  },
+  {
+   "pilote": "PER",
+   "grille": 22,
+   "victoire": 0.0001,
+   "podium": 0.0009,
+   "points": 0.0803,
+   "arrivee": "18"
+  },
+  {
+   "pilote": "BOT",
+   "grille": 21,
+   "victoire": 0.0001,
+   "podium": 0.0014,
+   "points": 0.0804,
+   "arrivee": "19"
+  }
+ ],
+ "note": {
+  "vainqueur": "ANT",
+  "p_vainqueur": 0.1811,
+  "rho_modele": 0.8487,
+  "rho_grille": 0.8442,
+  "brier3": 0.0552,
+  "brier3_temoin": 0.0705
+ },
+ "remarque": "Écrit le 30/11, APRÈS la course (le pronostic du samedi n'avait pas été fait) : rétrospectif, pas pré-enregistré. Rien de la course n'entre dans le calcul : modèle ajusté sur les 273 courses jusqu'au 22/11, seules la grille officielle et les qualifs du Qatar sont lues."
+}

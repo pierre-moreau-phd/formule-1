@@ -1,6 +1,6 @@
 # Résultat de course depuis la grille — fiche pré-enregistrée
 
-> **En bref** (ajouté le 23/11/2026, après les trois tours) : le modèle des pronostics est P2, un Plackett–Luce par étape sur la grille et la forme d'équipe. L'ordre prédit ne bat la grille que de justesse ; les probabilités sont nettement meilleures que la grille seule, mais la chance du poleman est sous-estimée en 2025–2026. Détail dans les verdicts des tours 1 à 3 ci-dessous ; résultats affichés dans l'onglet Pronostics de la [page de suivi](https://claude.ai/artifact/PuijZvtwZo7kjZPRcAbrgh).
+> **En bref** (ajouté le 23/11/2026, après les trois tours ; complété le 01/12 après le tour 4) : le modèle des pronostics est P2, un Plackett–Luce par étape sur la grille et la forme d'équipe. L'ordre prédit ne bat la grille que de justesse ; les probabilités sont nettement meilleures que la grille seule, mais la chance du poleman est sous-estimée en 2025–2026. Détail dans les verdicts des tours 1 à 3 ci-dessous ; résultats affichés dans l'onglet Pronostics de la [page de suivi](https://claude.ai/artifact/PuijZvtwZo7kjZPRcAbrgh).
 
 Écrite le 22/11/2026, **avant tout calcul de métrique**. Seule la structure des données a été regardée (effectifs par saison, 46 DNS, 18 DSQ, 146 départs des stands, 15 grilles vides). Aucun des seuils ci-dessous ne bouge après résultats ; tout changement passe par un amendement daté, en fin de fiche.
 
@@ -229,8 +229,10 @@ Relu par `relecteur-methodo` (« réserves ») : décision reproduite à l'ident
 
 **Suite, prévue par l'amendement 3.** Le test prospectif continue : à partir d'Abou Dabi 2026, T est écrit à côté de P2 dans chaque pronostic, et la fin de la saison 2027 tranche pour 2028.
 
+> Tour 4 (30/11) : le rythme des essais libres et la place au sprint n'améliorent pas P2 (écartés, voir le verdict du tour 4) ; ce modèle, T, est écrit à côté de P2 dans chaque pronostic d'Abou Dabi 2026 à la fin de 2027, pour un verdict sur des courses neuves.
+
 ## Faire un pronostic
-1. Après les qualifs, et une fois les pénalités connues : `uv run python analyses/pred-grille/src/pronostic.py ecrire <race_id F1DB> <session_key des qualifs OpenF1> [ACR,…]`. ACR = pilotes annoncés au départ des stands. Qatar : `1171 11424` ; Abou Dabi : `1172` et la session des qualifs, à lire dans `f1.openf1("sessions", year=2026)`. Le fichier va dans `pronostics/` ; le committer avant le départ.
-2. Après la course : `f1.f1db(maj=True)`, puis `pronostic.py noter pronostics/<fichier>.csv`.
+1. Après les qualifs, et une fois les pénalités connues : `uv run python analyses/pred-grille/src/pronostic.py ecrire <race_id F1DB> <session_key des qualifs OpenF1> [ACR,…]`. ACR = pilotes annoncés au départ des stands. Qatar : `1171 11424` ; Abou Dabi : `1172` et la session des qualifs, à lire dans `f1.openf1("sessions", year=2026)`. Le fichier va dans `pronostics/` ; le committer avant le départ. Le CSV contient trois modèles : P2 (celui de la page), P1 (témoin) et T (test prospectif du tour 4 : rythme d'EL2, ou d'EL1 les week-ends sprint, et place au sprint, lus dans OpenF1).
+2. Après la course : `f1.f1db(maj=True)`, puis `pronostic.py noter pronostics/<fichier>.csv` (note P2, P1 et T). Relancer aussi l'archive OpenF1 (`f1.archiver_openf1()`).
 3. Page de suivi : chaque étape écrit aussi `pronostics/<fichier>.page.json`. Le pousser dans la collection `pronostics` de la page (ArtifactData `set`, `file_path`, identifiant = nom du fichier sans extension), après l'écriture puis après la note.
-4. Qatar 2026 seulement : noter aussi le pronostic d'avant les qualifs, voir « Mode d'emploi » dans `analyses/pred-saison/README.md`.
+4. Qatar 2026 (fait le 30/11) : le pronostic d'avant les qualifs est noté aussi, voir `analyses/pred-saison/README.md`. Celui d'après les qualifs a été écrit le 30/11, après la course, sans rien de la course : rétrospectif, il ne compte pas comme un pronostic à l'aveugle.
