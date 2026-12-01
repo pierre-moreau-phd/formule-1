@@ -1,0 +1,167 @@
+{
+ "nom": "Abou Dabi — avant les qualifs",
+ "gp": "abu-dhabi",
+ "date_course": "2026-12-06",
+ "statut": "ecrit",
+ "ecrit_le": "2026-12-01",
+ "modele": "S1",
+ "courses": 274,
+ "jusqu_au": "2026-11-29",
+ "remarque": "Sans la grille : modèle S1, forme récente de l'écurie + place moyenne du pilote en qualif sur ses 5 dernières courses, ajusté jusqu'au Qatar. Utile pour le podium et les points ; pour la victoire, il ne fait pas mieux qu'un tirage uniforme sur 2025–2026 : lire les victoires comme des ordres de grandeur (±5 points). Antonelli ≈ 1 chance sur 3, Russell ≈ 1 sur 4 ; au-delà de 30 %, S1 a été trop confiant sur 2025–2026. Plateau : les pilotes du Qatar. Committé le 01/12, avant les essais ; à comparer avec le pronostic d'après les qualifs.",
+ "pilotes": [
+  {
+   "pilote": "ANT",
+   "grille": null,
+   "victoire": 0.3173,
+   "podium": 0.6592,
+   "points": 0.9591
+  },
+  {
+   "pilote": "RUS",
+   "grille": null,
+   "victoire": 0.2742,
+   "podium": 0.618,
+   "points": 0.9535
+  },
+  {
+   "pilote": "NOR",
+   "grille": null,
+   "victoire": 0.1252,
+   "podium": 0.3999,
+   "points": 0.8932
+  },
+  {
+   "pilote": "HAD",
+   "grille": null,
+   "victoire": 0.0821,
+   "podium": 0.3093,
+   "points": 0.853
+  },
+  {
+   "pilote": "VER",
+   "grille": null,
+   "victoire": 0.066,
+   "podium": 0.2705,
+   "points": 0.8335
+  },
+  {
+   "pilote": "LEC",
+   "grille": null,
+   "victoire": 0.0581,
+   "podium": 0.2366,
+   "points": 0.8066
+  },
+  {
+   "pilote": "PIA",
+   "grille": null,
+   "victoire": 0.0291,
+   "podium": 0.1792,
+   "points": 0.7655
+  },
+  {
+   "pilote": "HAM",
+   "grille": null,
+   "victoire": 0.0301,
+   "podium": 0.1635,
+   "points": 0.7446
+  },
+  {
+   "pilote": "LAW",
+   "grille": null,
+   "victoire": 0.0072,
+   "podium": 0.0488,
+   "points": 0.4894
+  },
+  {
+   "pilote": "LIN",
+   "grille": null,
+   "victoire": 0.0058,
+   "podium": 0.0415,
+   "points": 0.4652
+  },
+  {
+   "pilote": "HUL",
+   "grille": null,
+   "victoire": 0.0014,
+   "podium": 0.0154,
+   "points": 0.3232
+  },
+  {
+   "pilote": "GAS",
+   "grille": null,
+   "victoire": 0.0012,
+   "podium": 0.0142,
+   "points": 0.3029
+  },
+  {
+   "pilote": "COL",
+   "grille": null,
+   "victoire": 0.0007,
+   "podium": 0.0109,
+   "points": 0.2698
+  },
+  {
+   "pilote": "BOR",
+   "grille": null,
+   "victoire": 0.0004,
+   "podium": 0.0082,
+   "points": 0.2329
+  },
+  {
+   "pilote": "BEA",
+   "grille": null,
+   "victoire": 0.0005,
+   "podium": 0.0074,
+   "points": 0.2158
+  },
+  {
+   "pilote": "CAM",
+   "grille": null,
+   "victoire": 0.0002,
+   "podium": 0.0045,
+   "points": 0.1727
+  },
+  {
+   "pilote": "SAI",
+   "grille": null,
+   "victoire": 0.0001,
+   "podium": 0.0033,
+   "points": 0.1643
+  },
+  {
+   "pilote": "ALB",
+   "grille": null,
+   "victoire": 0.0001,
+   "podium": 0.0034,
+   "points": 0.1548
+  },
+  {
+   "pilote": "ALO",
+   "grille": null,
+   "victoire": 0.0001,
+   "podium": 0.0038,
+   "points": 0.156
+  },
+  {
+   "pilote": "STR",
+   "grille": null,
+   "victoire": 0.0,
+   "podium": 0.0018,
+   "points": 0.117
+  },
+  {
+   "pilote": "PER",
+   "grille": null,
+   "victoire": 0.0,
+   "podium": 0.0004,
+   "points": 0.0654
+  },
+  {
+   "pilote": "BOT",
+   "grille": null,
+   "victoire": 0.0,
+   "podium": 0.0003,
+   "points": 0.0614
+  }
+ ]
+}

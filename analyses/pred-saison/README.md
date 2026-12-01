@@ -43,6 +43,8 @@ Depuis la racine du dépôt, `uv run python analyses/pred-saison/src/saison.py <
 - `selection`, `test` : déjà faits (décision dans `results/selection.json`), à ne pas relancer pour décider.
 - `qatar` : pronostic sans la grille → `pronostics/2026-11-29-qatar-avant-qualifs.csv` et `.page.json`. Committé le 23/11 ; à ne pas réécrire.
 - `saison` : fin de saison, version de la fiche ; `tau` puis `saison_a1` : amendement A1 (sans choc et choc calibré, `results/fin_saison_*_a1_*.csv`).
+- `abou_dabi` (01/12) : même pronostic sans la grille pour Abou Dabi, modèle S1 réajusté jusqu'au Qatar → `pronostics/2026-12-06-abu-dhabi-avant-qualifs.csv` et `.page.json`. Committé avant les essais ; à ne pas réécrire.
+- `saison_abou_dabi` (01/12) : fin de saison après le Qatar, une course simulée, même méthode que l'amendement A1 → `results/fin_saison_*_apres_qatar_*.csv`.
 - **Après la course du Qatar** : `f1.f1db(maj=True)`, puis `saison.py noter analyses/pred-saison/pronostics/2026-11-29-qatar-avant-qualifs.csv` (vainqueur, ρ, Brier). La commande ajoute arrivées et note au `.page.json`, à pousser dans la collection `pronostics` de la page de suivi (ArtifactData `set`, `file_path`, identifiant `2026-11-29-qatar-avant-qualifs`). Le comparer au pronostic P2 d'après les qualifs, sans conclure sur une course.
 
 ## Verdict (23/11/2026, relu par `relecteur-methodo` : réserves sur la lecture, aucun chiffre faux, aucune fuite)
@@ -67,6 +69,23 @@ Depuis la racine du dépôt, `uv run python analyses/pred-saison/src/saison.py <
 Calibrage du choc : sans lui, la dispersion des points est juste sur une course (D = 0,99) mais trop faible sur deux (D = 1,36, 43 paires) ; τ = 0,8 ramène D à 1,00 sur deux courses, au prix d'une course seule un peu trop dispersée (D = 0,87). La lutte pour la 3e place pilotes bouge peu ; ce sont les quasi-certitudes qui s'élargissent.
 
 **Limites.** Aucun effet de circuit (Lusail, Yas Marina) ; incertitude des coefficients non propagée ; le bas du peloton est trop optimiste (Cadillac : ≈ 6,5 % de points par départ annoncés, 0 point en 42 départs), donc les luttes de la 7e à la 11e place des constructeurs sont les moins fiables. Plateau supposé identique à Las Vegas.
+
+## Mise à jour du 01/12 : Abou Dabi et fin de saison après le Qatar
+Application des modèles déjà retenus (S1, amendement A1), sans nouveau choix : formes et modèle réajustés jusqu'au Qatar (274 courses), plateau = les pilotes du Qatar, classements F1DB après le Qatar.
+
+**Abou Dabi, avant les qualifs** (`pronostics/2026-12-06-abu-dhabi-avant-qualifs.csv`, committé le 01/12). Antonelli ≈ 1 chance sur 3 de gagner (32 %), Russell ≈ 1 sur 4 (27 %), Norris 13 %, Hadjar 8 %, Verstappen 7 %, Leclerc 6 %. Les deux sortent de la zone où S1 était bien calibré (jusqu'à 25 %) ; au-delà de 30 %, il a été trop confiant sur 2025–2026 : lire ces deux chiffres comme des plafonds.
+
+**Fin de saison, une course à jouer** (fourchette sans choc / choc d'écurie τ = 0,8 ; sur une seule course, c'est la version sans choc qui était bien dispersée au calibrage, D = 0,99).
+| Lutte | Avant le Qatar | Après le Qatar |
+|---|---|---|
+| Pilotes, 2e | Verstappen 95–98 % | Verstappen, acquis |
+| Pilotes, 3e | Russell 38–41 %, Norris 29 %, Hamilton 22–23 % | Russell 72–77 %, Norris 17–20 %, Hamilton 6–8 % |
+| Pilotes, 10e | Gasly 88–91 % | Gasly 95–96 % |
+| Constructeurs, 3e | Red Bull 69–77 % | Red Bull 51–52 %, McLaren 48–49 % (456 points chacun) |
+| Constructeurs, 7e | Haas 52–53 %, Audi 44–45 % | Haas 67–70 %, Audi 30–32 % |
+| Constructeurs, 9e et 10e | Williams 78–84 % ; Aston Martin 79–84 % | Williams 91–94 % ; Aston Martin 89–91 % |
+
+Mêmes limites qu'au 23/11 : aucun effet de circuit, incertitude des coefficients non propagée, bas du peloton trop optimiste.
 
 ## Amendements
 **A1 — 23/11/2026, écrit après les résultats et la relecture (`relecteur-methodo`), qui a déjà chiffré l'effet d'un choc d'écurie (τ = 0,8) : amendement non aveugle.**
