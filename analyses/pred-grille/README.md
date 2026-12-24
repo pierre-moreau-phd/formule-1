@@ -1,6 +1,6 @@
 # Résultat de course depuis la grille — fiche pré-enregistrée
 
-> **En bref** (ajouté le 23/11/2026, après les trois tours ; complété le 01/12 après le tour 4) : le modèle des pronostics est P2, un Plackett–Luce par étape sur la grille et la forme d'équipe. L'ordre prédit ne bat la grille que de justesse ; les probabilités sont nettement meilleures que la grille seule, mais la chance du poleman est sous-estimée en 2025–2026. Détail dans les verdicts des tours 1 à 3 ci-dessous ; résultats affichés dans l'onglet Pronostics de la [page de suivi](https://claude.ai/artifact/PuijZvtwZo7kjZPRcAbrgh).
+> **En bref** (ajouté le 23/11/2026, après les trois tours ; complété le 01/12 après le tour 4) : le modèle des pronostics est P2, un Plackett–Luce par étape sur la grille et la forme d'équipe. L'ordre prédit ne bat la grille que de justesse ; les probabilités sont nettement meilleures que la grille seule, mais la chance du poleman est sous-estimée en 2025–2026. Détail dans les verdicts des tours 1 à 4 ci-dessous ; pronostics dans `pronostics/`.
 
 Écrite le 22/11/2026, **avant tout calcul de métrique**. Seule la structure des données a été regardée (effectifs par saison, 46 DNS, 18 DSQ, 146 départs des stands, 15 grilles vides). Aucun des seuils ci-dessous ne bouge après résultats ; tout changement passe par un amendement daté, en fin de fiche.
 
