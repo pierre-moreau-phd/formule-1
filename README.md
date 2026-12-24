@@ -54,7 +54,7 @@ Python, uv, pandas, NumPy, SciPy, matplotlib, SQLite, Jupyter. Méthodes : modè
 - [F1DB](https://github.com/f1db/f1db) — résultats, qualifs et grilles depuis 1950 — licence CC BY 4.0.
 - Gommes Pirelli par Grand Prix : relevées sur formula1.com, source indiquée à chaque ligne (`analyses/reglement-2026/donnees/`).
 
-Les données brutes ne sont pas versionnées. Les résultats dérivés (CSV de `analyses/*/results/`, pronostics, figures) sont diffusés sous **CC BY-NC-SA 4.0** : usage non commercial, attribution, partage dans les mêmes conditions. Projet non officiel, sans lien avec la Formule 1 ni la FIA.
+Le code est sous licence MIT ([LICENSE](LICENSE)). Les données brutes ne sont pas versionnées. Les résultats dérivés (CSV de `analyses/*/results/`, pronostics, figures) sont diffusés sous **CC BY-NC-SA 4.0** : usage non commercial, attribution, partage dans les mêmes conditions. Projet non officiel, sans lien avec la Formule 1 ni la FIA.
 
 ---
 
